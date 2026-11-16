@@ -1,0 +1,15 @@
+# Analysis env (laptop), for analysis/reproduce.py: stats.R, figures.py, the exploratory
+# diagnostics and paper_numbers.py, on results/final/runs.csv, results/final/ablation.csv and
+# results/gates/. Install it together with requirements-cpu.txt: paper_numbers.py also needs
+# pyyaml (configs) and torch (exact parameter counts). stats.R and figures.py need neither.
+#
+# Statistics are in R (not pip-installable): R >= 4.0 with the CRAN packages
+#   lme4 (glmer/lmer), survival (coxph, survfit), boot, jsonlite
+#   install: Rscript -e 'install.packages(c("lme4", "survival", "boot", "jsonlite"), repos = "https://cloud.r-project.org")'
+#
+# Python (figures, H4 GMM, mock data, tests):
+numpy>=1.26
+pandas>=2.1
+matplotlib>=3.8
+scikit-learn>=1.4      # GaussianMixture + BIC (H4)
+pytest>=8.0

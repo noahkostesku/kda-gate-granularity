@@ -1,0 +1,8 @@
+run,condition,band_ids,n_pairs,pairs_per_band,seq_len,key_cue,band,lag_lo,lag_hi,test_n_queries,test_set_pinned,lr,steps
+E1_mtrb7-m1_H1dk32_G1_lr3e-3_s0_a1,5 mtr_b7,[7],128,128,1280,True,7,724,1024,256000,True,0.003,30000
+E2_mtr-m2_H1dk32_G1_lr3e-3_s0_a1,1 mtr_m2,"[0, 7]",128,64,1280,True,0,16,22,128000,True,0.003,30000
+E2_mtr-m2_H1dk32_G1_lr3e-3_s0_a1,1 mtr_m2,"[0, 7]",128,64,1280,True,7,724,1024,128000,True,0.003,30000
+E2_mtr-m4_H1dk32_G1_lr3e-3_s0_a1,2 mtr_m4,"[0, 2, 5, 7]",128,32,1280,True,0,16,22,64000,True,0.003,30000
+E2_mtr-m4_H1dk32_G1_lr3e-3_s0_a1,2 mtr_m4,"[0, 2, 5, 7]",128,32,1280,True,2,48,67,64000,True,0.003,30000
+E2_mtr-m4_H1dk32_G1_lr3e-3_s0_a1,2 mtr_m4,"[0, 2, 5, 7]",128,32,1280,True,5,244,344,64000,True,0.003,30000
+E2_mtr-m4_H1dk32_G1_lr3e-3_s0_a1,2 mtr_m4,"[0, 2, 5, 7]",128,32,1280,True,7,724,1024,64000,True,0.003,30000

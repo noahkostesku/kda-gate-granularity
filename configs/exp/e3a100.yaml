@@ -1,0 +1,11 @@
+# DEV-14 rescue (Narval A100): E3 rerun as its own experiment. Identical to e3.yaml except the exp
+# name: H=4, d_k=d_v=16, G {1, 2, 4} x m {4, 8}, 8 seeds = 48 runs. H3 compares it with E2a100
+# (same hardware). Merged onto base.yaml.
+run: {exp: E3a100}
+model: {n_heads: 4, head_dim: 16}
+
+grid:
+  - axes:
+      task.band_ids: [[0, 2, 5, 7], [0, 1, 2, 3, 4, 5, 6, 7]]
+      model.G: [1, 2, 4]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7]

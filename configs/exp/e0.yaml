@@ -1,0 +1,14 @@
+# E0 MQAR anchor: G {1, 32} x length {256, 512}, 3 seeds = 12 runs. Merged onto base.yaml.
+# NOT RUNNABLE YET: task.kind mqar needs the Zoology MQAR generator (vocab, kv pairs and query
+# placement still to be decided); src/train.py raises until it exists.
+# band_ids [0] is unused by MQAR; it only makes the run name say m1.
+run: {exp: E0}
+task: {kind: mqar, band_ids: [0]}
+
+grid:
+  - set: {run.task: mqar256, task.seq_len: 256}
+    axes: {model.G: [1, 32]}
+    seeds: [0, 1, 2]
+  - set: {run.task: mqar512, task.seq_len: 512}
+    axes: {model.G: [1, 32]}
+    seeds: [0, 1, 2]

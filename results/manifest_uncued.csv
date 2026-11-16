@@ -1,0 +1,25 @@
+row,run_name,exp,config,overrides,est_tokens
+0,uncued_mtr-m4_H1dk32_G1_lr3e-3_s0_a1,uncued,configs/exp/uncued.yaml,model.G=1 run.seed=0,2457600000
+1,uncued_mtr-m4_H1dk32_G1_lr3e-3_s1_a1,uncued,configs/exp/uncued.yaml,model.G=1 run.seed=1,2457600000
+2,uncued_mtr-m4_H1dk32_G1_lr3e-3_s2_a1,uncued,configs/exp/uncued.yaml,model.G=1 run.seed=2,2457600000
+3,uncued_mtr-m4_H1dk32_G1_lr3e-3_s3_a1,uncued,configs/exp/uncued.yaml,model.G=1 run.seed=3,2457600000
+4,uncued_mtr-m4_H1dk32_G1_lr3e-3_s4_a1,uncued,configs/exp/uncued.yaml,model.G=1 run.seed=4,2457600000
+5,uncued_mtr-m4_H1dk32_G1_lr3e-3_s5_a1,uncued,configs/exp/uncued.yaml,model.G=1 run.seed=5,2457600000
+6,uncued_mtr-m4_H1dk32_G1_lr3e-3_s6_a1,uncued,configs/exp/uncued.yaml,model.G=1 run.seed=6,2457600000
+7,uncued_mtr-m4_H1dk32_G1_lr3e-3_s7_a1,uncued,configs/exp/uncued.yaml,model.G=1 run.seed=7,2457600000
+8,uncued_mtr-m4_H1dk32_G4_lr3e-3_s0_a1,uncued,configs/exp/uncued.yaml,model.G=4 run.seed=0,2457600000
+9,uncued_mtr-m4_H1dk32_G4_lr3e-3_s1_a1,uncued,configs/exp/uncued.yaml,model.G=4 run.seed=1,2457600000
+10,uncued_mtr-m4_H1dk32_G4_lr3e-3_s2_a1,uncued,configs/exp/uncued.yaml,model.G=4 run.seed=2,2457600000
+11,uncued_mtr-m4_H1dk32_G4_lr3e-3_s3_a1,uncued,configs/exp/uncued.yaml,model.G=4 run.seed=3,2457600000
+12,uncued_mtr-m4_H1dk32_G4_lr3e-3_s4_a1,uncued,configs/exp/uncued.yaml,model.G=4 run.seed=4,2457600000
+13,uncued_mtr-m4_H1dk32_G4_lr3e-3_s5_a1,uncued,configs/exp/uncued.yaml,model.G=4 run.seed=5,2457600000
+14,uncued_mtr-m4_H1dk32_G4_lr3e-3_s6_a1,uncued,configs/exp/uncued.yaml,model.G=4 run.seed=6,2457600000
+15,uncued_mtr-m4_H1dk32_G4_lr3e-3_s7_a1,uncued,configs/exp/uncued.yaml,model.G=4 run.seed=7,2457600000
+16,uncued_mtr-m4_H1dk32_G32_lr3e-3_s0_a1,uncued,configs/exp/uncued.yaml,model.G=32 run.seed=0,2457600000
+17,uncued_mtr-m4_H1dk32_G32_lr3e-3_s1_a1,uncued,configs/exp/uncued.yaml,model.G=32 run.seed=1,2457600000
+18,uncued_mtr-m4_H1dk32_G32_lr3e-3_s2_a1,uncued,configs/exp/uncued.yaml,model.G=32 run.seed=2,2457600000
+19,uncued_mtr-m4_H1dk32_G32_lr3e-3_s3_a1,uncued,configs/exp/uncued.yaml,model.G=32 run.seed=3,2457600000
+20,uncued_mtr-m4_H1dk32_G32_lr3e-3_s4_a1,uncued,configs/exp/uncued.yaml,model.G=32 run.seed=4,2457600000
+21,uncued_mtr-m4_H1dk32_G32_lr3e-3_s5_a1,uncued,configs/exp/uncued.yaml,model.G=32 run.seed=5,2457600000
+22,uncued_mtr-m4_H1dk32_G32_lr3e-3_s6_a1,uncued,configs/exp/uncued.yaml,model.G=32 run.seed=6,2457600000
+23,uncued_mtr-m4_H1dk32_G32_lr3e-3_s7_a1,uncued,configs/exp/uncued.yaml,model.G=32 run.seed=7,2457600000

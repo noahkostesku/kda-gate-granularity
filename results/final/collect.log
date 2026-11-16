@@ -1,0 +1,27 @@
+479 runs, 2012 rows -> results/final/runs.csv
+  fir / NVIDIA H100 80GB HBM3: 323 runs
+  narval / NVIDIA A100-SXM4-40GB: 104 runs
+  nibi / NVIDIA H100 80GB HBM3: 52 runs
+  E1 @ 2c7785d8403711cbceb9f56861cb6e7edf7a72c5: 48 runs
+  E2 @ 2c7785d8403711cbceb9f56861cb6e7edf7a72c5: 192 runs
+  E2a100 @ 68280b45d4820e682660045beff7cfec23eb5907: 48 runs
+  E2ctrl @ 2c7785d8403711cbceb9f56861cb6e7edf7a72c5: 24 runs
+  E2ctrla100 @ 68280b45d4820e682660045beff7cfec23eb5907: 8 runs
+  E3 @ 2c7785d8403711cbceb9f56861cb6e7edf7a72c5: 48 runs
+  E3a100 @ 68280b45d4820e682660045beff7cfec23eb5907: 48 runs
+  pilot @ 12ef89be4614302fa3a43fa910d246bc0be8e137: 24 runs
+  pilot @ 687e3bf05d8d13323dc5ca223363e081ac974184: 4 runs
+  pilot1b @ 1dbc98b2b63ae24c43263f650a968b1994e124f2: 4 runs
+  pilot1c @ e0fcfbe1386cc6123f9b71444bf8ddc269c6f10b: 4 runs
+  pilotN128 @ a264d93cbdecb1d3864230f993427b6d6ad07eac: 1 runs
+  pilotN64 @ a264d93cbdecb1d3864230f993427b6d6ad07eac: 1 runs
+  pilotN96 @ a264d93cbdecb1d3864230f993427b6d6ad07eac: 1 runs
+  uncued @ 2c7785d8403711cbceb9f56861cb6e7edf7a72c5: 24 runs
+WARNING: seed 0 spans [('fir', 'NVIDIA H100 80GB HBM3'), ('nibi', 'NVIDIA H100 80GB HBM3')]
+WARNING: seed 1 spans [('fir', 'NVIDIA H100 80GB HBM3'), ('nibi', 'NVIDIA H100 80GB HBM3')]
+WARNING: seed 2 spans [('fir', 'NVIDIA H100 80GB HBM3'), ('nibi', 'NVIDIA H100 80GB HBM3')]
+WARNING: seed 3 spans [('fir', 'NVIDIA H100 80GB HBM3'), ('nibi', 'NVIDIA H100 80GB HBM3')]
+WARNING: seed 4 spans [('fir', 'NVIDIA H100 80GB HBM3'), ('nibi', 'NVIDIA H100 80GB HBM3')]
+WARNING: seed 5 spans [('fir', 'NVIDIA H100 80GB HBM3'), ('nibi', 'NVIDIA H100 80GB HBM3')]
+WARNING: seed 6 spans [('fir', 'NVIDIA H100 80GB HBM3'), ('nibi', 'NVIDIA H100 80GB HBM3')]
+WARNING: seed 7 spans [('fir', 'NVIDIA H100 80GB HBM3'), ('nibi', 'NVIDIA H100 80GB HBM3')]

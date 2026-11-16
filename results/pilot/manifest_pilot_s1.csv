@@ -1,0 +1,4 @@
+row,run_name,exp,config,overrides,est_tokens
+0,pilotN64_mtr-m4_H1dk64_G1_lr1e-3_s0_a1,pilotN64,configs/exp/pilot.yaml,"'run.exp=""pilotN64""' task.n_pairs=64 model.G=1 train.lr=0.001 run.seed=0",819200000
+1,pilotN96_mtr-m4_H1dk64_G1_lr1e-3_s0_a1,pilotN96,configs/exp/pilot.yaml,"'run.exp=""pilotN96""' task.n_pairs=96 model.G=1 train.lr=0.001 run.seed=0",819200000
+2,pilotN128_mtr-m4_H1dk64_G1_lr1e-3_s0_a1,pilotN128,configs/exp/pilot.yaml,"'run.exp=""pilotN128""' task.n_pairs=128 model.G=1 train.lr=0.001 run.seed=0",819200000

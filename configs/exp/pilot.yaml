@@ -1,0 +1,61 @@
+# Pilot, m=4, H=1 unless set, stages 1, 1b, 1c, 2, 2b (make_grid.py pilot --stage 1|1b|1c|2|2b).
+# Merged onto base.yaml. Runs on one cluster only (DEV-10). Done stages pin their own head_dim, LR
+# and steps, so their run names and configs stay as run (base.yaml moved to d_k=32, lr 3e-3, 30k).
+# Stage 1 (3 runs, d_k=64): load sweep N {64, 96, 128} at G=1, H=1, lr 1e-3 (pre-declared fallback: at
+#   N <= 32 G=1 and G=64 both reach ~100 % by step 3000 in the Fir preflight). run.exp carries N
+#   (the run name has no N field).
+# Stage 1b (4 runs, diagnostic capacity probe): stage 1 left no forgetting pressure at N <= 128
+#   (G=1 ~100 % on every band), so shrink the state instead: d_k = d_v in {32, 16} x G in {1, d_k}
+#   at N=128, H=1, lr 1e-3. N and LR are fixed here, not taken from base.yaml.
+# Stage 1c (4 runs, step-budget probe, DEV-11): headline d_k=32, N=128, H=1, lr 1e-3, G {1, 32}
+#   x seeds {0, 1}, 30k steps (cosine over 30k). Does b7 leave chance with more training? Sets the
+#   step budget by the >= 3x latest per-band escape rule (DEV-1).
+#   Result: bimodal by seed (s0: b5/b7 never leave chance at G 1 or 32; s1: all bands, b7 escapes
+#   at 21600 (G=1) vs 1900 (G=32)). Led to the success-rate outcome (prereg.md §3, §7).
+# Stage 2 (24 runs): H=1, d_k=32, N=128, LR {5e-4, 1e-3, 3e-3} x G {1, 32} x seeds {0, 1, 2, 3},
+#   30k steps. Everything is pinned here, so the manifest rebuilds the configs that ran.
+#   The lr 1e-3 seed 0/1 cells repeat stage 1c under another run name (run-to-run check).
+#   Result: G=1 and G=32 both best at lr 3e-3 -> lr 3e-3 for every G; step budget 30k (DEV-13).
+# Stage 2b (4 runs, after 2): H=4, d_k=16, G {1, 16}, seeds {0, 1}, lr 3e-3, 30k steps.
+# Stage 3 (paired-difference seeds) was dropped: stage 2 has 4 seeds per cell.
+# Record of every stage: results/pilot/ (manifests as submitted, runs.csv) and prereg.md §7.
+run: {exp: pilot}
+train: {eval_every: 100}  # fine steps_to_leave_chance; fixed 256-seq val set keeps evals cheap
+
+grid:
+  - stage: 1
+    set: {run.exp: pilotN64, task.n_pairs: 64, model.head_dim: 64, model.G: 1, train.lr: 1.0e-3,
+          train.steps: 10000}
+    seeds: [0]
+  - stage: 1
+    set: {run.exp: pilotN96, task.n_pairs: 96, model.head_dim: 64, model.G: 1, train.lr: 1.0e-3,
+          train.steps: 10000}
+    seeds: [0]
+  - stage: 1
+    set: {run.exp: pilotN128, task.n_pairs: 128, model.head_dim: 64, model.G: 1, train.lr: 1.0e-3,
+          train.steps: 10000}
+    seeds: [0]
+  - stage: 1b
+    set: {run.exp: pilot1b, task.n_pairs: 128, model.head_dim: 32, train.lr: 1.0e-3,
+          train.steps: 10000}
+    axes: {model.G: [1, 32]}
+    seeds: [0]
+  - stage: 1b
+    set: {run.exp: pilot1b, task.n_pairs: 128, model.head_dim: 16, train.lr: 1.0e-3,
+          train.steps: 10000}
+    axes: {model.G: [1, 16]}
+    seeds: [0]
+  - stage: 1c
+    set: {run.exp: pilot1c, task.n_pairs: 128, model.head_dim: 32, train.lr: 1.0e-3,
+          train.steps: 30000}
+    axes: {model.G: [1, 32]}
+    seeds: [0, 1]
+  - stage: 2
+    set: {model.n_heads: 1, model.head_dim: 32, task.n_pairs: 128, train.steps: 30000}
+    axes: {train.lr: [5.0e-4, 1.0e-3, 3.0e-3], model.G: [1, 32]}
+    seeds: [0, 1, 2, 3]
+  - stage: 2b
+    set: {model.n_heads: 4, model.head_dim: 16, task.n_pairs: 128, train.steps: 30000,
+          train.lr: 3.0e-3}
+    axes: {model.G: [1, 16]}
+    seeds: [0, 1]

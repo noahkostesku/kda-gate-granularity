@@ -1,0 +1,28 @@
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# local only, never committed
+notes/
+scratch/
+# checkpoints: on the cluster in $SCRATCH, archived to /project
+checkpoints/
+slurm-*.out
+
+# results: the per-run JSONs (124 MB) and the token-wise gate samples are not in git. The run JSONs
+# ship as a release asset (results-data-v1.tar.gz, see README "Raw run data"). Committed: the CSVs,
+# the gate summaries results/gates/<cluster>/*.npz, and the final tables and figures.
+results/runs/
+results/gates_samples/
+# per-cluster ablation CSVs; the merged results/final/ablation.csv is committed
+results/ablation/
+# release assets, built by scripts/make_data_package.sh and uploaded, not committed
+results-data-*.tar.gz
+results-data-*.tar.gz.sha256
+
+# analysis scratch: the default output folder of analysis/reproduce.py
+analysis/out/

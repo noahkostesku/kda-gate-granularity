@@ -1,0 +1,7 @@
+"hypothesis","verdict","rule"
+"H1","confirmed","confirmed if in all three bands the 95% CI of acc(G=1) - acc(Gmax) lies above -delta (and Holm p < alpha); partial if 2 of 3"
+"H2a","not confirmed","interaction > 0 with CI excluding 0 (Holm) and bootstrap G*(m) non-decreasing with G*(max m) > G*(min m)"
+"H2b","not confirmed","equivalence (TOST, Holm)"
+"H3","H3b supported (H matters)","H3a if the LRT finds no H effect and all TOSTs pass (IUT, Holm); H3b if the LRT finds an H effect; a non-significant LRT alone is inconclusive"
+"H4","exploratory (not tested here)","BIC-selected GMM k within +-1 of m in Gmax runs; computed by analysis/figures.py (h4_gmm.json)"
+"H5","confirmed","paired drop difference > 0 with CI excluding 0 for both comparisons (Holm)"

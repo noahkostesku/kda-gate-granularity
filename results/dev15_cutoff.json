@@ -1,0 +1,81 @@
+{
+  "cutoff": "2026-11-14T23:59:00-05:00",
+  "created": "2026-11-14T18:16:36+00:00",
+  "made_by": "scripts/dev15_cutoff.py (file names and mtimes only; no run file opened)",
+  "listings": [
+    {
+      "label": "fir",
+      "source": "results/runs/fir",
+      "run_jsons": 323,
+      "after_cutoff": [],
+      "other_files": 0
+    },
+    {
+      "label": "nibi",
+      "source": "results/dev15_listing_nibi.txt",
+      "run_jsons": 54,
+      "after_cutoff": [],
+      "other_files": 0,
+      "sha256": "61e4bcdf2873c1d7a1bf83bbb74f9d6bd5717f52a9c2c69b95443ca6ed8f196d"
+    },
+    {
+      "label": "narval",
+      "source": "results/dev15_listing_narval.txt",
+      "run_jsons": 104,
+      "after_cutoff": [],
+      "other_files": 0,
+      "sha256": "b5cb02a35557e255d1c9da5bca2d71180812e23eba9b723c9dde77a7d4546432"
+    }
+  ],
+  "h100_tail_manifest": "results/manifest_tail_h100.csv",
+  "h100_tail_present": 52,
+  "h100_tail_missing": [],
+  "h3": {
+    "a100_complete_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "h100_complete_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "h2b": {
+    "a100_complete_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "h100_complete_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "primary_by_rule": {
+    "h3": "h100",
+    "h2b": "h100"
+  }
+}

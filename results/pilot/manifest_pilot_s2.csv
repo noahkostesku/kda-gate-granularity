@@ -1,0 +1,25 @@
+row,run_name,exp,config,overrides,est_tokens
+0,pilot_mtr-m4_H1dk32_G1_lr5e-4_s0_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.0005 model.G=1 run.seed=0,2457600000
+1,pilot_mtr-m4_H1dk32_G1_lr5e-4_s1_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.0005 model.G=1 run.seed=1,2457600000
+2,pilot_mtr-m4_H1dk32_G1_lr5e-4_s2_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.0005 model.G=1 run.seed=2,2457600000
+3,pilot_mtr-m4_H1dk32_G1_lr5e-4_s3_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.0005 model.G=1 run.seed=3,2457600000
+4,pilot_mtr-m4_H1dk32_G32_lr5e-4_s0_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.0005 model.G=32 run.seed=0,2457600000
+5,pilot_mtr-m4_H1dk32_G32_lr5e-4_s1_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.0005 model.G=32 run.seed=1,2457600000
+6,pilot_mtr-m4_H1dk32_G32_lr5e-4_s2_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.0005 model.G=32 run.seed=2,2457600000
+7,pilot_mtr-m4_H1dk32_G32_lr5e-4_s3_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.0005 model.G=32 run.seed=3,2457600000
+8,pilot_mtr-m4_H1dk32_G1_lr1e-3_s0_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.001 model.G=1 run.seed=0,2457600000
+9,pilot_mtr-m4_H1dk32_G1_lr1e-3_s1_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.001 model.G=1 run.seed=1,2457600000
+10,pilot_mtr-m4_H1dk32_G1_lr1e-3_s2_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.001 model.G=1 run.seed=2,2457600000
+11,pilot_mtr-m4_H1dk32_G1_lr1e-3_s3_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.001 model.G=1 run.seed=3,2457600000
+12,pilot_mtr-m4_H1dk32_G32_lr1e-3_s0_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.001 model.G=32 run.seed=0,2457600000
+13,pilot_mtr-m4_H1dk32_G32_lr1e-3_s1_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.001 model.G=32 run.seed=1,2457600000
+14,pilot_mtr-m4_H1dk32_G32_lr1e-3_s2_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.001 model.G=32 run.seed=2,2457600000
+15,pilot_mtr-m4_H1dk32_G32_lr1e-3_s3_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.001 model.G=32 run.seed=3,2457600000
+16,pilot_mtr-m4_H1dk32_G1_lr3e-3_s0_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.003 model.G=1 run.seed=0,2457600000
+17,pilot_mtr-m4_H1dk32_G1_lr3e-3_s1_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.003 model.G=1 run.seed=1,2457600000
+18,pilot_mtr-m4_H1dk32_G1_lr3e-3_s2_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.003 model.G=1 run.seed=2,2457600000
+19,pilot_mtr-m4_H1dk32_G1_lr3e-3_s3_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.003 model.G=1 run.seed=3,2457600000
+20,pilot_mtr-m4_H1dk32_G32_lr3e-3_s0_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.003 model.G=32 run.seed=0,2457600000
+21,pilot_mtr-m4_H1dk32_G32_lr3e-3_s1_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.003 model.G=32 run.seed=1,2457600000
+22,pilot_mtr-m4_H1dk32_G32_lr3e-3_s2_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.003 model.G=32 run.seed=2,2457600000
+23,pilot_mtr-m4_H1dk32_G32_lr3e-3_s3_a1,pilot,configs/exp/pilot.yaml,model.n_heads=1 model.head_dim=32 task.n_pairs=128 train.steps=30000 train.lr=0.003 model.G=32 run.seed=3,2457600000

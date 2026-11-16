@@ -1,0 +1,5 @@
+row,run_name,exp,config,overrides,est_tokens
+0,pilot1b_mtr-m4_H1dk32_G1_lr1e-3_s0_a1,pilot1b,configs/exp/pilot.yaml,"'run.exp=""pilot1b""' task.n_pairs=128 model.head_dim=32 train.lr=0.001 model.G=1 run.seed=0",819200000
+1,pilot1b_mtr-m4_H1dk32_G32_lr1e-3_s0_a1,pilot1b,configs/exp/pilot.yaml,"'run.exp=""pilot1b""' task.n_pairs=128 model.head_dim=32 train.lr=0.001 model.G=32 run.seed=0",819200000
+2,pilot1b_mtr-m4_H1dk16_G1_lr1e-3_s0_a1,pilot1b,configs/exp/pilot.yaml,"'run.exp=""pilot1b""' task.n_pairs=128 model.head_dim=16 train.lr=0.001 model.G=1 run.seed=0",819200000
+3,pilot1b_mtr-m4_H1dk16_G16_lr1e-3_s0_a1,pilot1b,configs/exp/pilot.yaml,"'run.exp=""pilot1b""' task.n_pairs=128 model.head_dim=16 train.lr=0.001 model.G=16 run.seed=0",819200000

@@ -1,0 +1,11 @@
+# E1 single band: G {1, 8, 32} x {b0, b7}, H=1, 8 seeds = 48 runs. Merged onto base.yaml.
+# run.task carries the band: both cells have m=1, so the run name needs it to stay unique.
+run: {exp: E1}
+
+grid:
+  - set: {run.task: mtrb0, task.band_ids: [0]}
+    axes: {model.G: [1, 8, 32]}
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7]
+  - set: {run.task: mtrb7, task.band_ids: [7]}
+    axes: {model.G: [1, 8, 32]}
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7]

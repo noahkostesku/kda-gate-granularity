@@ -1,0 +1,7 @@
+479 runs (0 failed); 58 tests -> results/final/analysis/results.json
+  H1   confirmed
+  H2a  not confirmed
+  H2b  not confirmed
+  H3   H3b supported (H matters)
+  H4   exploratory (not tested here)
+  H5   confirmed

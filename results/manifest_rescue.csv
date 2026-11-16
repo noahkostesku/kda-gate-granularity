@@ -1,0 +1,105 @@
+row,run_name,exp,config,overrides,est_tokens
+0,E3a100_mtr-m4_H4dk16_G1_lr3e-3_s0_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=1 run.seed=0",2457600000
+1,E3a100_mtr-m4_H4dk16_G2_lr3e-3_s0_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=2 run.seed=0",2457600000
+2,E3a100_mtr-m4_H4dk16_G4_lr3e-3_s0_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=0",2457600000
+3,E3a100_mtr-m8_H4dk16_G1_lr3e-3_s0_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=1 run.seed=0",2457600000
+4,E3a100_mtr-m8_H4dk16_G2_lr3e-3_s0_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=2 run.seed=0",2457600000
+5,E3a100_mtr-m8_H4dk16_G4_lr3e-3_s0_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=0",2457600000
+6,E2a100_mtr-m4_H1dk32_G4_lr3e-3_s0_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=0",2457600000
+7,E2a100_mtr-m4_H1dk32_G8_lr3e-3_s0_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=8 run.seed=0",2457600000
+8,E2a100_mtr-m4_H1dk32_G16_lr3e-3_s0_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=16 run.seed=0",2457600000
+9,E2a100_mtr-m8_H1dk32_G4_lr3e-3_s0_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=0",2457600000
+10,E2a100_mtr-m8_H1dk32_G8_lr3e-3_s0_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=8 run.seed=0",2457600000
+11,E2a100_mtr-m8_H1dk32_G16_lr3e-3_s0_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=16 run.seed=0",2457600000
+12,E3a100_mtr-m4_H4dk16_G1_lr3e-3_s1_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=1 run.seed=1",2457600000
+13,E3a100_mtr-m4_H4dk16_G2_lr3e-3_s1_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=2 run.seed=1",2457600000
+14,E3a100_mtr-m4_H4dk16_G4_lr3e-3_s1_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=1",2457600000
+15,E3a100_mtr-m8_H4dk16_G1_lr3e-3_s1_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=1 run.seed=1",2457600000
+16,E3a100_mtr-m8_H4dk16_G2_lr3e-3_s1_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=2 run.seed=1",2457600000
+17,E3a100_mtr-m8_H4dk16_G4_lr3e-3_s1_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=1",2457600000
+18,E2a100_mtr-m4_H1dk32_G4_lr3e-3_s1_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=1",2457600000
+19,E2a100_mtr-m4_H1dk32_G8_lr3e-3_s1_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=8 run.seed=1",2457600000
+20,E2a100_mtr-m4_H1dk32_G16_lr3e-3_s1_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=16 run.seed=1",2457600000
+21,E2a100_mtr-m8_H1dk32_G4_lr3e-3_s1_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=1",2457600000
+22,E2a100_mtr-m8_H1dk32_G8_lr3e-3_s1_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=8 run.seed=1",2457600000
+23,E2a100_mtr-m8_H1dk32_G16_lr3e-3_s1_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=16 run.seed=1",2457600000
+24,E3a100_mtr-m4_H4dk16_G1_lr3e-3_s2_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=1 run.seed=2",2457600000
+25,E3a100_mtr-m4_H4dk16_G2_lr3e-3_s2_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=2 run.seed=2",2457600000
+26,E3a100_mtr-m4_H4dk16_G4_lr3e-3_s2_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=2",2457600000
+27,E3a100_mtr-m8_H4dk16_G1_lr3e-3_s2_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=1 run.seed=2",2457600000
+28,E3a100_mtr-m8_H4dk16_G2_lr3e-3_s2_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=2 run.seed=2",2457600000
+29,E3a100_mtr-m8_H4dk16_G4_lr3e-3_s2_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=2",2457600000
+30,E2a100_mtr-m4_H1dk32_G4_lr3e-3_s2_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=2",2457600000
+31,E2a100_mtr-m4_H1dk32_G8_lr3e-3_s2_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=8 run.seed=2",2457600000
+32,E2a100_mtr-m4_H1dk32_G16_lr3e-3_s2_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=16 run.seed=2",2457600000
+33,E2a100_mtr-m8_H1dk32_G4_lr3e-3_s2_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=2",2457600000
+34,E2a100_mtr-m8_H1dk32_G8_lr3e-3_s2_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=8 run.seed=2",2457600000
+35,E2a100_mtr-m8_H1dk32_G16_lr3e-3_s2_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=16 run.seed=2",2457600000
+36,E3a100_mtr-m4_H4dk16_G1_lr3e-3_s3_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=1 run.seed=3",2457600000
+37,E3a100_mtr-m4_H4dk16_G2_lr3e-3_s3_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=2 run.seed=3",2457600000
+38,E3a100_mtr-m4_H4dk16_G4_lr3e-3_s3_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=3",2457600000
+39,E3a100_mtr-m8_H4dk16_G1_lr3e-3_s3_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=1 run.seed=3",2457600000
+40,E3a100_mtr-m8_H4dk16_G2_lr3e-3_s3_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=2 run.seed=3",2457600000
+41,E3a100_mtr-m8_H4dk16_G4_lr3e-3_s3_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=3",2457600000
+42,E2a100_mtr-m4_H1dk32_G4_lr3e-3_s3_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=3",2457600000
+43,E2a100_mtr-m4_H1dk32_G8_lr3e-3_s3_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=8 run.seed=3",2457600000
+44,E2a100_mtr-m4_H1dk32_G16_lr3e-3_s3_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=16 run.seed=3",2457600000
+45,E2a100_mtr-m8_H1dk32_G4_lr3e-3_s3_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=3",2457600000
+46,E2a100_mtr-m8_H1dk32_G8_lr3e-3_s3_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=8 run.seed=3",2457600000
+47,E2a100_mtr-m8_H1dk32_G16_lr3e-3_s3_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=16 run.seed=3",2457600000
+48,E2ctrla100_mtr-m4_H1dk32_G1_lr3e-3_s4_a1,E2ctrla100,configs/exp/e2ctrla100.yaml,model.G=1 run.seed=4,2457600000
+49,E2ctrla100_mtr-m4_H1dk32_G32_lr3e-3_s4_a1,E2ctrla100,configs/exp/e2ctrla100.yaml,model.G=32 run.seed=4,2457600000
+50,E3a100_mtr-m4_H4dk16_G1_lr3e-3_s4_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=1 run.seed=4",2457600000
+51,E3a100_mtr-m4_H4dk16_G2_lr3e-3_s4_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=2 run.seed=4",2457600000
+52,E3a100_mtr-m4_H4dk16_G4_lr3e-3_s4_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=4",2457600000
+53,E3a100_mtr-m8_H4dk16_G1_lr3e-3_s4_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=1 run.seed=4",2457600000
+54,E3a100_mtr-m8_H4dk16_G2_lr3e-3_s4_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=2 run.seed=4",2457600000
+55,E3a100_mtr-m8_H4dk16_G4_lr3e-3_s4_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=4",2457600000
+56,E2a100_mtr-m4_H1dk32_G4_lr3e-3_s4_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=4",2457600000
+57,E2a100_mtr-m4_H1dk32_G8_lr3e-3_s4_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=8 run.seed=4",2457600000
+58,E2a100_mtr-m4_H1dk32_G16_lr3e-3_s4_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=16 run.seed=4",2457600000
+59,E2a100_mtr-m8_H1dk32_G4_lr3e-3_s4_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=4",2457600000
+60,E2a100_mtr-m8_H1dk32_G8_lr3e-3_s4_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=8 run.seed=4",2457600000
+61,E2a100_mtr-m8_H1dk32_G16_lr3e-3_s4_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=16 run.seed=4",2457600000
+62,E2ctrla100_mtr-m4_H1dk32_G1_lr3e-3_s5_a1,E2ctrla100,configs/exp/e2ctrla100.yaml,model.G=1 run.seed=5,2457600000
+63,E2ctrla100_mtr-m4_H1dk32_G32_lr3e-3_s5_a1,E2ctrla100,configs/exp/e2ctrla100.yaml,model.G=32 run.seed=5,2457600000
+64,E3a100_mtr-m4_H4dk16_G1_lr3e-3_s5_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=1 run.seed=5",2457600000
+65,E3a100_mtr-m4_H4dk16_G2_lr3e-3_s5_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=2 run.seed=5",2457600000
+66,E3a100_mtr-m4_H4dk16_G4_lr3e-3_s5_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=5",2457600000
+67,E3a100_mtr-m8_H4dk16_G1_lr3e-3_s5_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=1 run.seed=5",2457600000
+68,E3a100_mtr-m8_H4dk16_G2_lr3e-3_s5_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=2 run.seed=5",2457600000
+69,E3a100_mtr-m8_H4dk16_G4_lr3e-3_s5_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=5",2457600000
+70,E2a100_mtr-m4_H1dk32_G4_lr3e-3_s5_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=5",2457600000
+71,E2a100_mtr-m4_H1dk32_G8_lr3e-3_s5_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=8 run.seed=5",2457600000
+72,E2a100_mtr-m4_H1dk32_G16_lr3e-3_s5_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=16 run.seed=5",2457600000
+73,E2a100_mtr-m8_H1dk32_G4_lr3e-3_s5_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=5",2457600000
+74,E2a100_mtr-m8_H1dk32_G8_lr3e-3_s5_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=8 run.seed=5",2457600000
+75,E2a100_mtr-m8_H1dk32_G16_lr3e-3_s5_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=16 run.seed=5",2457600000
+76,E2ctrla100_mtr-m4_H1dk32_G1_lr3e-3_s6_a1,E2ctrla100,configs/exp/e2ctrla100.yaml,model.G=1 run.seed=6,2457600000
+77,E2ctrla100_mtr-m4_H1dk32_G32_lr3e-3_s6_a1,E2ctrla100,configs/exp/e2ctrla100.yaml,model.G=32 run.seed=6,2457600000
+78,E3a100_mtr-m4_H4dk16_G1_lr3e-3_s6_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=1 run.seed=6",2457600000
+79,E3a100_mtr-m4_H4dk16_G2_lr3e-3_s6_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=2 run.seed=6",2457600000
+80,E3a100_mtr-m4_H4dk16_G4_lr3e-3_s6_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=6",2457600000
+81,E3a100_mtr-m8_H4dk16_G1_lr3e-3_s6_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=1 run.seed=6",2457600000
+82,E3a100_mtr-m8_H4dk16_G2_lr3e-3_s6_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=2 run.seed=6",2457600000
+83,E3a100_mtr-m8_H4dk16_G4_lr3e-3_s6_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=6",2457600000
+84,E2a100_mtr-m4_H1dk32_G4_lr3e-3_s6_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=6",2457600000
+85,E2a100_mtr-m4_H1dk32_G8_lr3e-3_s6_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=8 run.seed=6",2457600000
+86,E2a100_mtr-m4_H1dk32_G16_lr3e-3_s6_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=16 run.seed=6",2457600000
+87,E2a100_mtr-m8_H1dk32_G4_lr3e-3_s6_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=6",2457600000
+88,E2a100_mtr-m8_H1dk32_G8_lr3e-3_s6_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=8 run.seed=6",2457600000
+89,E2a100_mtr-m8_H1dk32_G16_lr3e-3_s6_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=16 run.seed=6",2457600000
+90,E2ctrla100_mtr-m4_H1dk32_G1_lr3e-3_s7_a1,E2ctrla100,configs/exp/e2ctrla100.yaml,model.G=1 run.seed=7,2457600000
+91,E2ctrla100_mtr-m4_H1dk32_G32_lr3e-3_s7_a1,E2ctrla100,configs/exp/e2ctrla100.yaml,model.G=32 run.seed=7,2457600000
+92,E3a100_mtr-m4_H4dk16_G1_lr3e-3_s7_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=1 run.seed=7",2457600000
+93,E3a100_mtr-m4_H4dk16_G2_lr3e-3_s7_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=2 run.seed=7",2457600000
+94,E3a100_mtr-m4_H4dk16_G4_lr3e-3_s7_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=7",2457600000
+95,E3a100_mtr-m8_H4dk16_G1_lr3e-3_s7_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=1 run.seed=7",2457600000
+96,E3a100_mtr-m8_H4dk16_G2_lr3e-3_s7_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=2 run.seed=7",2457600000
+97,E3a100_mtr-m8_H4dk16_G4_lr3e-3_s7_a1,E3a100,configs/exp/e3a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=7",2457600000
+98,E2a100_mtr-m4_H1dk32_G4_lr3e-3_s7_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=4 run.seed=7",2457600000
+99,E2a100_mtr-m4_H1dk32_G8_lr3e-3_s7_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=8 run.seed=7",2457600000
+100,E2a100_mtr-m4_H1dk32_G16_lr3e-3_s7_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 2, 5, 7]' model.G=16 run.seed=7",2457600000
+101,E2a100_mtr-m8_H1dk32_G4_lr3e-3_s7_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=4 run.seed=7",2457600000
+102,E2a100_mtr-m8_H1dk32_G8_lr3e-3_s7_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=8 run.seed=7",2457600000
+103,E2a100_mtr-m8_H1dk32_G16_lr3e-3_s7_a1,E2a100,configs/exp/e2a100.yaml,"'task.band_ids=[0, 1, 2, 3, 4, 5, 6, 7]' model.G=16 run.seed=7",2457600000
