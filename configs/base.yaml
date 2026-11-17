@@ -1,43 +1,43 @@
 task: 
   seq_len: 1280
   band_ids: [0,2,5,7]
-  n_pairs: 128  # DEV-11
+  n_pairs: 128         # via DEV-11
   mixture: within
   key_cue: true
 
 model:
   d_model: 128
   n_heads: 1
-  head_dim: 32  # DEV-11: d_k = d_v = 32 (64 left G=1 at ceiling)
+  head_dim: 32        # via DEV-11 - d_k = d_v = 32 (64 left G=1 at ceiling)
   G: 8
   backend: reference
 
 train: 
   batch_size: 64
-  steps: 30000  # DEV-13 (pilot stage 2)
-  lr: 3.0e-3    # pilot LR rule: G=1 and G=32 both best at 3e-3
+  steps: 30000       # via DEV-13 (pilot stage 2)
+  lr: 3.0e-3         # via pilot LR rule: G=1 and G=32 both best at 3e-3
   warmup_frac: 0.05
   min_lr_frac: 0.1
   weight_decay: 0.1
   grad_clip: 1.0
-  eval_every: 100  # fine steps_to_leave_chance_band (time-to-learn outcome)
-  ckpt_every: 1000  # model, optimizer, scheduler, step -> run.ckpt_dir
-  data_workers: 0   # prefetch workers (GPU scripts: 2); batches depend on (seed, step) only
+  eval_every: 100    # fine steps_to_leave_chance_band (time-to-learn outcome)
+  ckpt_every: 1000   # model, optimizer, scheduler, step -> run.ckpt_dir
+  data_workers: 0    # prefetch workers (GPU scripts: 2) since batches depend on (seed, step) only
 
 eval:
-  val_size: 256     # DEV-5: fixed validation set, rng([1_000_000 + seed, 0]), same at every eval
-  val_batch_size: 256  # sequences per forward pass in validation (256 = one pass)
-  test_size: 2000   # fixed test set, rng(2_000_000 + condition_id)
-  require_pinned_hash: true  # test-set hash must be in tests/fixtures/test_set_hashes.json
-  gate_seqs: 256    # test sequences for gate stats / half-lives
-  gate_sample_seqs: 64  # token-wise float16 log-decay sample for PCA
+  val_size: 256                # via DEV-5 - fixed validation set, rng([1_000_000 + seed, 0]), same at every eval
+  val_batch_size: 256          # sequences per forward pass in validation (256 = one pass)
+  test_size: 2000              # fixed test set, rng(2_000_000 + condition_id)
+  require_pinned_hash: true    # test-set hash must be in tests/fixtures/test_set_hashes.json
+  gate_seqs: 256               # test sequences for gate stats / half-lives
+  gate_sample_seqs: 64         # token-wise float16 log-decay sample for PCA
 
 run: 
   seed: 0
-  attempt: 1   # DEV-2: run-name suffix _a<attempt>; a NaN/Inf failure reruns once as attempt 2
+  attempt: 1                                # via DEV-2 - run-name suffix _a<attempt>. A NaN/Inf failure reruns once as attempt 2
   out_dir: results/runs
   gates_dir: results/gates                  # summaries + half-lives (committed)
-  gate_samples_dir: results/gates_samples  # token-wise sample (gitignored; cluster: /project)
-  ckpt_dir: checkpoints   # cluster: $SCRATCH
+  gate_samples_dir: results/gates_samples   # token-wise sample (gitignored; cluster: /project)
+  ckpt_dir: checkpoints                     # cluster: $SCRATCH
   exp: dev
   task: mtr

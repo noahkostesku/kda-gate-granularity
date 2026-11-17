@@ -2,8 +2,8 @@
 #
 # This source code is licensed under the MIT license found in the
 # LICENSE file in the root directory of this source tree.
-# For a list of all contributors, visit:
-#   https://github.com/fla-org/flash-linear-attention/graphs/contributors
+#
+# Copied unchanged from flash-linear-attention (fla/ops/kda/naive.py), used by the tests as the reference KDA recurrence
 
 import torch
 

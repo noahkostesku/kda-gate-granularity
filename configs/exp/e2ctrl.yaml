@@ -1,5 +1,7 @@
-# E2-ctrl between-sequence control: G {1, 4, 32}, m=4, all N pairs of a sequence from one
-# band (chosen uniformly per sequence), 8 seeds = 24 runs. Merged onto base.yaml.
+# E2-ctrl between-sequence control
+# G {1, 4, 32}, m=4, every pair in a sequence comes from one band chosen at random per sequence
+# 8 seeds = 24 runs, merged onto base.yaml
+
 run: {exp: E2ctrl}
 task: {band_ids: [0, 2, 5, 7], mixture: between}
 

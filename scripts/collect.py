@@ -1,15 +1,9 @@
-"""Merge per-run JSONs into results/runs.csv, one row per run x band (columns: FIELDS).
+"""
+Merges the run records into results/final/runs.csv, one row per run and lag band
 
-    python scripts/collect.py [--runs results/runs [results/runs/<cluster> ...]]
-                              [--out results/runs.csv]
+-> python scripts/collect.py --runs results/runs/fir results/runs/nibi results/runs/narval --out results/final/runs.csv
 
-Attempts of a run (<name>_a1, _a2, ...) are merged: the last attempt that did not fail, or the
-last attempt if all failed; n_attempts counts the JSONs found. Several --runs dirs (one per
-cluster, from scripts/sync_results.sh) are merged, and a run name in two dirs is an error.
-Prints runs per (cluster, gpu) and warns if a seed spans two (cluster, gpu) or the pilot spans
-two clusters (DEV-10: every comparison paired by seed stays on one GPU type). The DEV-14 rescue
-experiments (E3a100, E2a100, E2ctrla100) are checked per experiment instead: each on one
-(cluster, gpu), an A100.
+Prints the runs per cluster and GPU, and warns if a seed's runs span two of them (DEV-10).
 """
 import argparse
 import csv
@@ -19,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# runs.csv columns, fixed by the pre-registration
 FIELDS = ["run_id", "exp", "git_sha", "prereg_tag", "fla_commit", "backend", "H", "d_k", "G", "m",
           "mixture", "key_cue", "band_id", "lag_lo", "lag_hi", "load_N", "seed", "lr", "steps",
           "tokens_seen", "test_acc", "n_queries", "val_acc_final", "train_loss_final",
@@ -28,14 +23,15 @@ FIELDS = ["run_id", "exp", "git_sha", "prereg_tag", "fla_commit", "backend", "H"
 
 
 def rows_for_run(r: dict, n_attempts: int = 1) -> list[dict]:
-    """runs.csv rows (one per band) of one run JSON."""
+    """The runs.csv rows of one run record, one per lag band"""
+
     cfg = r["config"]
     task, model, train = cfg["task"], cfg["model"], cfg["train"]
     run = {
         "run_id": r["run_name"],
         "exp": cfg["run"]["exp"],
-        "git_sha": r["git_commit"],
-        "prereg_tag": r["prereg_tag"],
+        "git_sha": r.get("git_commit"),
+        "prereg_tag": r.get("prereg_tag"),
         "fla_commit": r["fla_commit"],
         "backend": r["backend"],
         "H": model["n_heads"],
@@ -63,21 +59,22 @@ def rows_for_run(r: dict, n_attempts: int = 1) -> list[dict]:
         "n_attempts": n_attempts,
     }
     to_80, leave = r["steps_to_80_per_band"], r["steps_to_leave_chance_per_band"]
-    return [{**run, "band_id": int(b), "lag_lo": v["lag_lo"], "lag_hi": v["lag_hi"],
-             "test_acc": v["acc"], "n_queries": v["n_queries"],
-             "steps_to_80_band": to_80.get(str(b)), "steps_to_leave_chance_band": leave.get(str(b))}
+    return [{**run, "band_id": int(b), "lag_lo": v["lag_lo"], "lag_hi": v["lag_hi"],"test_acc": v["acc"], 
+             "n_queries": v["n_queries"], "steps_to_80_band": to_80.get(str(b)), "steps_to_leave_chance_band": leave.get(str(b))}
             for b, v in sorted(r["test"]["per_band"].items(), key=lambda kv: int(kv[0]))]
 
 
 def pick_attempt(attempts: list[dict]) -> dict:
-    """The attempt runs.csv uses (DEV-2): the last one that did not fail, else the last one."""
+    """The attempt used (DEV-2), the last one that did not fail, else the last one"""
+
     attempts = sorted(attempts, key=lambda r: r["attempt"])
     valid = [r for r in attempts if not r["failed"]]
     return (valid or attempts)[-1]
 
 
 def collect(*runs_dirs: Path) -> list[dict]:
-    """runs.csv rows of every run JSON in runs_dirs; a run name in two dirs is an error."""
+    """runs.csv rows of every run record in runs_dirs, raising if a run name appears twice"""
+    
     runs, seen = {}, {}
     for runs_dir in runs_dirs:
         for path in sorted(Path(runs_dir).glob("*.json")):

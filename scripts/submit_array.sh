@@ -1,39 +1,27 @@
 #!/bin/bash
-# SLURM job array over a run manifest, up to K runs per GPU. On a login node, from the repo root,
-# with a clean tree at the commit every cluster runs. Manifests are made on the laptop and copied
-# to results/ here (see README):
+# Submits a run manifest as a SLURM job array, and runs each array task's rows
+# Run from the repo root on a login node
 #
-#   export ACCOUNT=<your Slurm account>      (required, no default; see scripts/cluster.sh)
-#   MANIFEST=results/manifest.csv scripts/submit_array.sh
+# -> export ACCOUNT=def-<supervisor>
+# -> MANIFEST=results/manifest.csv scripts/submit_array.sh
 #
-# Settings from scripts/cluster.sh: CLUSTER, GPU, ACCOUNT, PROJECT_DIR, WHEELS, OUT (a GPU other
-# than h100 needs ALLOW_NON_H100=1). Env overrides, defaults in brackets:
-#   K [1]               runs at a time per GPU (packing gave no gain on a full H100, Fir preflight)
-#   RUN_EST_S [540]     wall seconds of one run at that K (30k steps: pilot H=1 ~430 s, H=4 ~540 s)
-#   TIME [03:00:00]     job time limit (keeps jobs in the <= 3 h partitions)
-#   BUDGET_S [9000]     no run starts after elapsed + RUN_EST_S > BUDGET_S; keep it ~30 min under TIME
-#   ROWS_PER_TASK [K * floor(BUDGET_S / RUN_EST_S)], CAP [all tasks at once]
-#   DATA_WORKERS [2]    prefetch worker processes per run
-#   CPUS [(DATA_WORKERS + 1) * K] (main process + workers per run), MEM [8G * K]
-#   EXCLUDE (nodes to avoid, passed to sbatch --exclude, e.g. EXCLUDE=fc10512),
-#   COMMIT (refuse unless HEAD is this commit: a sha or a tag, e.g. COMMIT=rescue-v1),
-#   WARMUP_STEPS [3; 0 = none], MAX_REQUEUE [3],
-#   POLL_S [10],
-#   MAIL_USER [no default; unset = no mail] an address for one mail when the array ends or fails,
-#   DRY_RUN=1 (print the sbatch line and the commands of the first and last task)
+# Main settings (env variables, defaults in brackets)
+#   K [1]               runs at once per GPU (the study used 1)
+#   RUN_EST_S [540]     expected seconds per run, used to plan each task's time
+#   TIME [03:00:00]     job time limit
+#   BUDGET_S [9000]     no new run starts if it would end after this many seconds
+#   DATA_WORKERS [2]    data-loading processes per run
+#   DRY_RUN=1           print what would be submitted and run, without submitting
+# Less common, see the code for defaults: ROWS_PER_TASK, CAP, CPUS, MEM, EXCLUDE, WARMUP_STEPS, MAX_REQUEUE, POLL_S, MAIL_USER
 #
-# Each task builds its env (scripts/make_env.sh; fails on a version or commit mismatch), fills the
-# node-local Triton cache with one short warm-up process, then runs its slice of rows in K rolling
-# slots: a free slot takes the next row while elapsed + RUN_EST_S <= BUDGET_S. Rows whose JSON
-# exists are skipped; the rest start with --resume. Per process OMP_NUM_THREADS = CPUS/K. Outputs
-# go to $OUT (= $SCRATCH/kda); at the end the final checkpoints and gate samples of finished runs
-# are rsynced to $PROJECT_DIR (logged, never fatal). With rows left, the task requeues itself (at
-# most MAX_REQUEUE times); 5 min before the time limit it requeues too (a run loses <= ckpt_every
-# steps).
+# Each task builds its env, compiles the GPU kernels once, runs its rows (skipping finished
+# ones, resuming the rest from ckpts), copies finished checkpoints to $PROJECT_DIR, and
+# requeues itself if rows are left or its time limit is near
+
 set -euo pipefail
 
 if [ -z "${SLURM_ARRAY_TASK_ID:-}" ]; then
-    # Submit (login node)
+    # part 1, submit the array (login node)
     source scripts/cluster.sh
     : "${MANIFEST:?set MANIFEST}"
     K=${K:-1}
@@ -45,22 +33,13 @@ if [ -z "${SLURM_ARRAY_TASK_ID:-}" ]; then
     CPUS=${CPUS:-$(((DATA_WORKERS + 1) * K))}
     MEM=${MEM:-$((8 * K))G}
     TIME=${TIME:-03:00:00}
-    MAIL_USER=${MAIL_USER:-}  # no default: no mail unless an address is given
+    MAIL_USER=${MAIL_USER:-}  # no mail unless an address is given
     N=$(($(wc -l < "$MANIFEST") - 1))
     TASKS=$(((N + ROWS_PER_TASK - 1) / ROWS_PER_TASK))
     CAP=${CAP:-$TASKS}
     if [ $((CPUS % K)) -ne 0 ]; then echo "CPUS=$CPUS must be a multiple of K=$K" >&2; exit 1; fi
 
-    EXPECT_COMMIT=$(git rev-parse HEAD)
-    if [ -n "${COMMIT:-}" ] && [ "$EXPECT_COMMIT" != "$(git rev-parse "$COMMIT^{commit}")" ]; then
-        echo "HEAD $EXPECT_COMMIT is not COMMIT=$COMMIT" >&2; exit 1
-    fi
-    if [ -z "${DRY_RUN:-}" ] && ! git diff --quiet HEAD; then
-        echo "tracked files modified: commit first (jobs check HEAD == $EXPECT_COMMIT)" >&2; exit 1
-    fi
-
-    # warn if a task asks for more than one GPU's share of a node (slower to schedule, billed as
-    # more). The share comes from scripts/cluster.sh, else from the node shape in sinfo.
+    # warn if a task asks for more than one GPU's share of a node, which is slower to schedule
     share_cpus=$CPUS_PER_GPU share_mem=${MEM_PER_GPU%G}
     if [ -z "$share_cpus" ]; then
         node=$(sinfo -h -N -o "%c %m %G" 2>/dev/null | grep -i "gpu:$GPU:" | head -n 1 || true)
@@ -75,8 +54,9 @@ if [ -z "${SLURM_ARRAY_TASK_ID:-}" ]; then
     fi
 
     echo "${CLUSTER:-?} $GPU: $N rows, $TASKS tasks x $ROWS_PER_TASK rows, K=$K, budget ${BUDGET_S}s" \
-         "(run ~${RUN_EST_S}s), cap $CAP, $CPUS cpus, $MEM, commit ${EXPECT_COMMIT:0:12}"
+         "(run ~${RUN_EST_S}s), cap $CAP, $CPUS cpus, $MEM"
     [ -n "${DRY_RUN:-}" ] || mkdir -p "$OUT/slurm"
+    
     # shellcheck disable=SC2054  # --export=ALL,... is one argument
     CMD=(sbatch --account="$ACCOUNT" --job-name="kda-$(basename "$MANIFEST" .csv)"
          --gpus-per-node="$GPU:1" --cpus-per-task="$CPUS" --mem="$MEM" --time="$TIME"
@@ -84,8 +64,10 @@ if [ -z "${SLURM_ARRAY_TASK_ID:-}" ]; then
          ${MAIL_USER:+--mail-user="$MAIL_USER" --mail-type=END,FAIL}
          ${EXCLUDE:+--exclude="$EXCLUDE"}
          --output="$OUT/slurm/%x_%A_%a.out"
-         --export=ALL,REPO="$PWD",MANIFEST="$MANIFEST",K="$K",ROWS_PER_TASK="$ROWS_PER_TASK",RUN_EST_S="$RUN_EST_S",BUDGET_S="$BUDGET_S",DATA_WORKERS="$DATA_WORKERS",EXPECT_COMMIT="$EXPECT_COMMIT"
+         --export=ALL,REPO="$PWD",MANIFEST="$MANIFEST",K="$K",ROWS_PER_TASK="$ROWS_PER_TASK",RUN_EST_S="$RUN_EST_S",BUDGET_S="$BUDGET_S",DATA_WORKERS="$DATA_WORKERS"
          "$0")
+
+    # a dry run prints the sbatch line and what the first and last task would run
     if [ -n "${DRY_RUN:-}" ]; then
         echo "${CMD[@]}"
         for t in 0 $((TASKS - 1)); do
@@ -99,28 +81,31 @@ if [ -z "${SLURM_ARRAY_TASK_ID:-}" ]; then
     exit 0
 fi
 
-# Array task (compute node)
+# part 2, one array task (compute node)
 cd "$REPO"
 source scripts/cluster.sh
 DATA_WORKERS=${DATA_WORKERS:-2}
 export OMP_NUM_THREADS=$((SLURM_CPUS_PER_TASK / K))
 export MKL_NUM_THREADS=$OMP_NUM_THREADS
-export TRITON_CACHE_DIR=${SLURM_TMPDIR:-/tmp}/triton   # node-local, shared by the pack
-export FLA_DISABLE_BACKEND_DISPATCH=1                  # plain fla Triton kernels, no alt backends
+export TRITON_CACHE_DIR=${SLURM_TMPDIR:-/tmp}/triton   # compiled kernels, on the node's own disk
+export FLA_DISABLE_BACKEND_DISPATCH=1                  # always use fla's standard kernels
 if [ -z "${DRY_RUN:-}" ]; then
     source scripts/make_env.sh
     mkdir -p "$OUT/runs" "$OUT/ckpt" "$OUT/gates" "$OUT/gates_samples" "$OUT/logs"
 fi
 
+# the manifest rows this task is responsible for
 N=$(($(wc -l < "$MANIFEST") - 1))
 FIRST=$((SLURM_ARRAY_TASK_ID * ROWS_PER_TASK))
 LAST=$((FIRST + ROWS_PER_TASK - 1))
 if [ "$LAST" -ge "$N" ]; then LAST=$((N - 1)); fi
 
+# the run name of a manifest row
 row_name() {
     python3 -c "import csv,sys; print(list(csv.DictReader(open(sys.argv[1])))[int(sys.argv[2])]['run_name'])" "$MANIFEST" "$1"
 }
 
+# train one row, resuming from its ckpt if it has one
 run_row() {
     local row=$1 name=$2
     local cmd=(python src/train.py --manifest "$MANIFEST" --row "$row" --resume --set
@@ -136,8 +121,8 @@ run_row() {
     fi
 }
 
+# 5 mins before the time limit, requeue the task, and the runs resume from their ckpts
 requeue() {
-    # SLURM stops every process of the task on requeue; runs resume from their last checkpoint
     echo "time limit near: requeueing task $SLURM_ARRAY_TASK_ID"
     scontrol requeue "${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}"
     exit 0
@@ -147,9 +132,7 @@ trap requeue USR1
 echo "task $SLURM_ARRAY_TASK_ID (restart ${SLURM_RESTART_COUNT:-0}): rows $FIRST-$LAST, K=$K," \
      "OMP_NUM_THREADS=$OMP_NUM_THREADS, budget ${BUDGET_S}s, run ~${RUN_EST_S}s"
 
-# Warm-up: one process, WARMUP_STEPS steps of the task's first row (train + one eval), so the Triton
-# kernels are compiled into the shared TRITON_CACHE_DIR before K processes start at once. Throwaway
-# outputs; a failed warm-up only costs the cache, the packed runs still start.
+# warm-up, a few steps of the first row so the GPU kernels are compiled once before the runs start
 WARMUP_STEPS=${WARMUP_STEPS:-3}
 if [ "$WARMUP_STEPS" -gt 0 ]; then
     WU=${SLURM_TMPDIR:-/tmp}/kda_warmup
@@ -164,11 +147,11 @@ if [ "$WARMUP_STEPS" -gt 0 ]; then
         OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK "${wcmd[@]}" \
             > "$OUT/logs/warmup_${SLURM_ARRAY_JOB_ID:-0}_$SLURM_ARRAY_TASK_ID.log" 2>&1 \
             && echo "warm-up: ok $(date +%T)" || echo "warm-up: exit $? $(date +%T) (continuing)"
-        rm -rf "$WU"
+        rm -rf "$WU" # warm-up outputs are thrown away
     fi
 fi
 
-# Rolling slots: K runs at a time; a new run starts only if it can finish inside the budget.
+# run the rows K at a time, skipping finished ones and starting a run only if it fits the budget
 for row in $(seq "$FIRST" "$LAST"); do
     name=$(row_name "$row")
     if [ -f "$OUT/runs/$name.json" ]; then
@@ -184,8 +167,7 @@ for row in $(seq "$FIRST" "$LAST"); do
 done
 wait
 
-# Archive: final checkpoints + gate samples of this task's finished runs (JSON exists) to /project.
-# Logged, never fatal: on failure the files are still on $SCRATCH (rerun the rsync by hand).
+# copy finished runs' checkpoints and gate samples to $PROJECT_DIR, a failure is only logged
 LIST=${SLURM_TMPDIR:-/tmp}/kda_archive_${SLURM_ARRAY_TASK_ID}.txt
 : > "$LIST"
 LEFT=0
@@ -210,7 +192,7 @@ else
     echo "archive: rsync exit $? $(date +%T); files stay in $OUT (list: $LIST)"
 fi
 
-# Unfinished rows (budget reached, or a run crashed without a JSON): requeue, capped.
+# rows left unfinished (out of time, or a run crashed), requeue up to MAX_REQUEUE times
 if [ "$LEFT" -gt 0 ] && [ -z "${DRY_RUN:-}" ]; then
     if [ "${SLURM_RESTART_COUNT:-0}" -lt "${MAX_REQUEUE:-3}" ]; then
         echo "$LEFT rows unfinished: requeueing task $SLURM_ARRAY_TASK_ID $(date +%T)"

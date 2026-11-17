@@ -1,5 +1,6 @@
-# E1 single band: G {1, 8, 32} x {b0, b7}, H=1, 8 seeds = 48 runs. Merged onto base.yaml.
-# run.task carries the band: both cells have m=1, so the run name needs it to stay unique.
+# E1 single band. G {1, 8, 32} x {b0, b7}, H=1, 8 seeds = 48 runs, merged onto base.yaml
+# run.task names the band so the two m=1 cells get unique run names
+
 run: {exp: E1}
 
 grid:

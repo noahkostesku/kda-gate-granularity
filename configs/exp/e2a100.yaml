@@ -1,6 +1,8 @@
-# DEV-14 rescue (Narval A100): the E2 cells H3 compares E3 against, rerun on A100. Identical to the
-# e2.yaml cells except the exp name: H=1, d_k=32, G {4, 8, 16} x m {4, 8}, 8 seeds = 48 runs.
-# Also the cross-hardware replication of those H100 cells (exploratory). Merged onto base.yaml.
+# E2 cells rerun on Narval A100 for DEV-14, the ones H3 compares E3 against
+# Same as the matching e2.yaml cells except the exp name
+# H=1, d_k=32, G {4, 8, 16} x m {4, 8}, 8 seeds = 48 runs, merged onto base.yaml
+# Also used for the exploratory cross-hardware comparison with the H100 cells
+
 run: {exp: E2a100}
 
 grid:

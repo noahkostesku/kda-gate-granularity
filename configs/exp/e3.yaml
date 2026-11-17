@@ -1,6 +1,7 @@
-# E3 heads vs channels: H=4, d_k=d_v=16 (same 1,024-entry state as H=1 d_k=32, DEV-11),
-# G {1, 2, 4} x m {4, 8}, 8 seeds = 48 runs. H*G = 4, 8, 16 matches the E2 cells H=1 G {4, 8, 16},
-# which are reused. Merged onto base.yaml.
+# E3 heads vs within-head gates
+# H=4, d_k=d_v=16, the same 1,024-entry state as H=1 d_k=32 (DEV-11)
+# G {1, 2, 4} x m {4, 8}, 8 seeds = 48 runs, merged onto base.yaml
+# H*G = 4, 8, 16 matches the E2 cells H=1 G {4, 8, 16}, which are reused for the comparison
 run: {exp: E3}
 model: {n_heads: 4, head_dim: 16}
 

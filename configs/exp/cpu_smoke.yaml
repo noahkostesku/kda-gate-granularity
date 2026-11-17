@@ -1,22 +1,24 @@
-# CPU smoke run, merged onto configs/base.yaml by src/train.py. Pass bar: both bands > 20 % test
-# acc at 2000 steps.
+# CPU smoke run, which is merged onto configs/base.yaml by src/train.py. 
+# The pass bar is both bands > 20 % test
+# acc at 2000 steps
+
 task: 
   seq_len: 128
   bands:
-    - [10,14]   # not [4,6]: two kernel-4 convs see ~7 tokens back, so lag 4 needs no memory
+    - [10,14]      # two kernel-4 convs see ~7 tokens back, so lag 4 needs no memory
     - [24,32]
   band_ids: [0,1]
   n_pairs: 8
 
 model:
   d_model: 64
-  head_dim: 64  # pinned: the DEV-4 pass bar was set at d_k=64 (base.yaml is 32 since DEV-11)
+  head_dim: 64     # this is pinned - the DEV-4 pass bar was set at d_k=64 (base.yaml is 32 since DEV-11)
 
 train: 
   batch_size: 16
-  steps: 2000   # at 500 it is still on the recall plateau (escapes ~step 600)
+  steps: 2000      # at 500 it is still on the recall plateau (escapes ~step 600)
   lr: 1.0e-3
-  eval_every: 500  # pinned: base.yaml is 100 since the pilot calibration
+  eval_every: 500  # this is pinned - base.yaml is 100 since the pilot calibration
 
 run:
   exp: smoke

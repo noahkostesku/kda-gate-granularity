@@ -1,6 +1,7 @@
-# E2 mixture, headline (d_k=32, DEV-11): G {1, 2, 4, 8, 16, 32} x m {1, 2, 4, 8}, H=1, within-sequence,
-# 8 seeds = 192 runs. Merged onto base.yaml. Bands per m: m=1 b3, m=2 b0/b7, m=4 b0/b2/b5/b7,
-# m=8 all.
+# E2 within-sequence mixture, the headline experiment (d_k=32, DEV-11)
+# G {1, 2, 4, 8, 16, 32} x m {1, 2, 4, 8}, H=1, 8 seeds = 192 runs, merged onto base.yaml
+# Bands per m are m=1 b3, m=2 b0 b7, m=4 b0 b2 b5 b7, m=8 all
+
 run: {exp: E2}
 
 grid:

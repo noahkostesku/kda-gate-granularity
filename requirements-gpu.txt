@@ -1,13 +1,13 @@
-# GPU env (H100 clusters, DEV-10): the top-level pins behind requirements-gpu.lock, which holds the
-# exact versions of these and every dependency (resolved against the Alliance wheelhouse on Fir,
-# committed). Jobs install from the lock (scripts/make_env.sh), never from this file. fla-core
-# comes from $WHEELS, not the wheelhouse.
-torch==2.14.1          # Alliance wheel; declares no triton dependency
+# - GPU env (H100 clusters, DEV-10): the top-level pins behind requirements-gpu.lock, which holds the
+# exact versions of these and every dependency. 
+# - jobs install from the lock (scripts/make_env.sh). 
+# - fla-core comes from $WHEELS.
+torch==2.14.1          # alliance wheel
 triton==3.6.0
-fla-core==0.6.0        # fla ops incl. fla/ops/kda; = flash-linear-attention tag v0.6.0, commit 413ad2c
+fla-core==0.6.0        # fla ops incl. fla/ops/kda; = flash-linear-attention (tag v0.6.0, commit 413ad2c)
 einops                 # fla-core dependency
 packaging              # imported by fla-core, not declared
 numpy
 pyyaml
 scipy
-pytest                 # preflight tolerance tests
+pytest                 

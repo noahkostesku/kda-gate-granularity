@@ -1,5 +1,6 @@
-# Uncued robustness row: G {1, 4, 32}, m=4, key_cue=False (keys from the full
-# 33-1056 range), 8 seeds = 24 runs. Merged onto base.yaml.
+# Uncued robustness row, keys drawn from the full range instead of one block per band
+# G {1, 4, 32}, m=4, 8 seeds = 24 runs, merged onto base.yaml
+
 run: {exp: uncued}
 task: {band_ids: [0, 2, 5, 7], key_cue: false}
 

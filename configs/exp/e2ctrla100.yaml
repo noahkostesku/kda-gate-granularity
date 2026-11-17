@@ -1,6 +1,7 @@
-# DEV-14 rescue (Narval A100): E2-ctrl G {1, 32}, seeds 4-7 = 8 runs, so each H2b seed pair is on
-# one GPU type (seeds 0-3 stay on H100). Identical to the e2ctrl.yaml cells except the exp name.
-# Merged onto base.yaml.
+# E2-ctrl cells rerun on Narval A100 for DEV-14
+# G {1, 32}, seeds 4-7 = 8 runs, so each H2b seed pair stays on one GPU type
+# Same as the matching e2ctrl.yaml cells except the exp name, merged onto base.yaml
+# Under DEV-15 the H100 runs are primary and these are reported as a replication
 run: {exp: E2ctrla100}
 task: {band_ids: [0, 2, 5, 7], mixture: between}
 

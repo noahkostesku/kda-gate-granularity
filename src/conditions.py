@@ -1,12 +1,8 @@
-"""The fixed list of task conditions, each with a permanent ID.
+"""
+The fixed list of task conditions, each with a permanent ID.
 
-A condition is one version of the task: which lag bands are used, how they are mixed, and whether
-keys are cued by band. The test set of a condition is generated from the random seed
-2_000_000 + condition_id, so the IDs are part of the pre-registration: never renumber or reuse an
-ID, only append new conditions at the end.
-
-n_pairs (the load N) is not part of a condition, because the pilot chose it later. The pinned
-test-set hashes are therefore keyed by both the condition and N.
+A condition's test set is generated from seed 2_000_000 + its ID, so IDs are never renumbered or
+reused (only appended). The load N is not part of a condition, so test-set hashes are keyed by both.
 """
 from tasks import DEFAULT_BANDS, TaskConfig
 
@@ -28,25 +24,24 @@ CONDITIONS = {
 
 
 def condition_config(condition_id: int, n_pairs: int) -> TaskConfig:
-    """TaskConfig of a registered condition at load n_pairs."""
+    """TaskConfig of a registered condition at load n_pairs"""
+
     _, seq_len, bands, band_ids, mixture, key_cue = CONDITIONS[condition_id]
     return TaskConfig(seq_len=seq_len, bands=[tuple(b) for b in bands], band_ids=list(band_ids),
                       n_pairs=n_pairs, mixture=mixture, key_cue=key_cue)
 
 
 def condition_name(condition_id: int) -> str:
-    """Registry name of a condition, e.g. 'mtr_m4'."""
+    """Registry name of a condition, e.g. 'mtr_m4'"""
+
     return CONDITIONS[condition_id][0]
 
 
 def condition_id_for(cfg: TaskConfig) -> int:
-    """Look up the registered condition matching a TaskConfig (everything except n_pairs).
+    """ID of the registered condition matching cfg (ignoring n_pairs), KeyError if none"""
 
-    Raises KeyError if the task is not registered, so a run can never be scored on a test set
-    that was not fixed in advance.
-    """
     key = (cfg.seq_len, [tuple(b) for b in cfg.bands], list(cfg.band_ids), cfg.mixture, cfg.key_cue)
     for cid, (_, seq_len, bands, band_ids, mixture, key_cue) in CONDITIONS.items():
         if key == (seq_len, [tuple(b) for b in bands], list(band_ids), mixture, key_cue):
             return cid
-    raise KeyError(f"no registered condition matches {cfg}; add one to src/conditions.py")
+    raise KeyError(f"no registered condition matches {cfg}")

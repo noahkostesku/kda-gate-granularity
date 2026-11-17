@@ -1,6 +1,9 @@
-# DEV-14 rescue (Narval A100): E3 rerun as its own experiment. Identical to e3.yaml except the exp
-# name: H=4, d_k=d_v=16, G {1, 2, 4} x m {4, 8}, 8 seeds = 48 runs. H3 compares it with E2a100
-# (same hardware). Merged onto base.yaml.
+# E3 rerun on Narval A100 for DEV-14
+# Same as e3.yaml except the exp name
+# H=4, d_k=d_v=16, G {1, 2, 4} x m {4, 8}, 8 seeds = 48 runs, merged onto base.yaml
+# Compared with E2a100 on the same hardware
+# Under DEV-15 the H100 runs are primary and these are reported as a replication
+
 run: {exp: E3a100}
 model: {n_heads: 4, head_dim: 16}
 

@@ -1,14 +1,13 @@
 [tool.ruff]
 line-length = 100
-src = ["src", "scripts", "tests"]          # top-level imports (from tasks import ...) are first-party
+src = ["src", "scripts", "tests"]          # top-level imports
 extend-exclude = ["tests/_naive_kda.py"]   # vendored from fla 0.6.0, kept byte-identical
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
 
 [tool.ruff.lint.per-file-ignores]
-# Post hoc script, run as written on 2026-11-11 (items 1 and 2). Its lines are kept as they were
-# run, so it still reproduces those outputs byte for byte.
+# post hoc script, run as written on 2026-11-11 (items 1 and 2).
 "analysis/exploratory/diagnostics.py" = ["E501", "I001"]
 # Frozen analysis code (prereg.md section 10): only comments and docstrings change, so its long
 # code lines stay as registered.
