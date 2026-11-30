@@ -2,7 +2,7 @@
 # diagnostics, on results/final/runs.csv, results/final/ablation.csv and results/gates/.
 # 
 # reproduce.py needs nothing else. Install requirements-cpu.txt as well for the tests,
-# analysis/method_figures.py (pyyaml) and analysis/exploratory/kernel_range_check.py (torch).
+# analysis/exploratory/kernel_range_check.py also needs torch, from requirements-cpu.txt
 #
 # stats R (not pip-installable): R >= 4.0 with the CRAN packages lme4, survival, boot, jsonlite
 

@@ -9,6 +9,6 @@ select = ["E", "F", "W", "I"]
 [tool.ruff.lint.per-file-ignores]
 # post hoc script, run as written on 2026-11-11 (items 1 and 2).
 "analysis/exploratory/diagnostics.py" = ["E501", "I001"]
-# Frozen analysis code (prereg.md section 10): only comments and docstrings change, so its long
+# frozen analysis code (prereg.md section 10): only comments and docstrings change, so its long
 # code lines stay as registered.
 "analysis/figures.py" = ["E501"]

@@ -2,6 +2,7 @@
 # G {1, 32}, seeds 4-7 = 8 runs, so each H2b seed pair stays on one GPU type
 # Same as the matching e2ctrl.yaml cells except the exp name, merged onto base.yaml
 # Under DEV-15 the H100 runs are primary and these are reported as a replication
+
 run: {exp: E2ctrla100}
 task: {band_ids: [0, 2, 5, 7], mixture: between}
 

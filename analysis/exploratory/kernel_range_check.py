@@ -72,12 +72,11 @@ def rows_for(sel: dict, res: dict | None, status: str) -> list[dict]:
 
 def main():
     """Re-score every selected run that has a checkpoint, write the CSV and print the largest difference"""
-    
+
     p = argparse.ArgumentParser()
     p.add_argument("--runs", default=str(ROOT / "results" / "runs"))
     p.add_argument("--gates", default=str(ROOT / "results" / "gates"))
-    p.add_argument("--ckpt-dir", nargs="+", default=[str(Path.home() / "kda-fir-archive" / "ckpt"),
-                                                    str(Path.home() / "kda-narval-archive" / "ckpt")])
+    p.add_argument("--ckpt-dir", nargs="+", default=[str(Path.home() / "kda-fir-archive" / "ckpt"), str(Path.home() / "kda-narval-archive" / "ckpt")])
     p.add_argument("--out", default=str(ROOT / "results/final/exploratory/kernel_range_check.csv"))
     a = p.parse_args()
     torch.set_num_threads(4)

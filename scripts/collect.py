@@ -74,7 +74,7 @@ def pick_attempt(attempts: list[dict]) -> dict:
 
 def collect(*runs_dirs: Path) -> list[dict]:
     """runs.csv rows of every run record in runs_dirs, raising if a run name appears twice"""
-    
+
     runs, seen = {}, {}
     for runs_dir in runs_dirs:
         for path in sorted(Path(runs_dir).glob("*.json")):
@@ -90,17 +90,18 @@ def collect(*runs_dirs: Path) -> list[dict]:
     return rows
 
 
-RESCUE_EXPS = ("E3a100", "E2a100", "E2ctrla100")  # DEV-14: Narval A100, outside the seed split
+RESCUE_EXPS = ("E3a100", "E2a100", "E2ctrla100")  # DEV-14 A100 reruns, checked per experiment
 
 
 def hardware_report(rows: list[dict]) -> list[str]:
-    """Runs per (cluster, gpu) and git_sha per exp; warnings for seeds split across hardware."""
+    """Runs per cluster and GPU, with a warning for any seed split across hardware"""
+
     runs = list({r["run_id"]: r for r in rows}.values())
     hw = Counter((r["cluster"], r["gpu"]) for r in runs)
     sha = Counter((r["exp"], r["git_sha"]) for r in runs)
     lines = [f"  {c} / {g}: {n} runs" for (c, g), n in sorted(hw.items(), key=str)]
     lines += [f"  {e} @ {s}: {n} runs" for (e, s), n in sorted(sha.items(), key=str)]
-    spans = {}  # one (cluster, gpu) per seed, and per rescue exp; the pilot: one cluster
+    spans = {} # each seed and each A100 experiment should sit on one cluster and GPU
     for r in runs:
         if r["exp"].startswith("pilot"):
             spans.setdefault("pilot", set()).add(r["cluster"])
@@ -108,15 +109,14 @@ def hardware_report(rows: list[dict]) -> list[str]:
             spans.setdefault(f"{r['exp']} (DEV-14)", set()).add((r["cluster"], r["gpu"]))
         else:
             spans.setdefault(f"seed {r['seed']}", set()).add((r["cluster"], r["gpu"]))
-    lines += [f"WARNING: {k} spans {sorted(v, key=str)}" for k, v in spans.items() if len(v) > 1]
-    lines += [f"WARNING: {e} (DEV-14) on {g!r}, not an A100"
-              for e, g in sorted({(r["exp"], r["gpu"]) for r in runs
-                                  if r["exp"] in RESCUE_EXPS and "A100" not in str(r["gpu"])})]
+    lines += [f"warning: {k} spans {sorted(v, key=str)}" for k, v in spans.items() if len(v) > 1]
+    lines += [f"warning: {e} (DEV-14) on {g!r}, not an A100" for e, g in sorted({(r["exp"], r["gpu"]) for r in runs if r["exp"] in RESCUE_EXPS and "A100" not in str(r["gpu"])})]
     return lines
 
 
 def main():
-    """Parse the command line, write runs.csv and print the hardware report."""
+    """Parse the cmd line, write runs.csv and print the hardware report"""
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", nargs="+", default=["results/runs"])
     parser.add_argument("--out", default="results/runs.csv")
@@ -129,7 +129,6 @@ def main():
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows(rows)
-    # print the path relative to the repo, so the log holds no machine-specific path
     shown = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
     print(f"{len({r['run_id'] for r in rows})} runs, {len(rows)} rows -> {shown}")
     print("\n".join(hardware_report(rows)))

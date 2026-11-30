@@ -1,5 +1,4 @@
-"""Reference vs fla kernels (GPU only). Skips without CUDA or fla.
-
+"""
 The fla GPU kernels match the reference recurrence, skipped without CUDA or fla
 Forward tolerance is max(abs_tol, rel_tol * max|o_ref|) (DEV-12), gradients are checked on fla_chunk only since fused_recurrent_kda has no backward
 These are the cases run in the GPU preflight, including shapes wider and narrower than the study's
@@ -15,7 +14,7 @@ from reference import kda_recurrence_ref
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available() or importlib.util.find_spec("fla") is None, reason="needs CUDA and flash-linear-attention")
 
 FWD_TOL = {torch.float32: 1e-3, torch.bfloat16: 2e-2}  # absolute floor
-FWD_RTOL = {torch.float32: 3e-3, torch.bfloat16: 6e-2}  # DEV-12: relative to max|o_ref|
+FWD_RTOL = {torch.float32: 3e-3, torch.bfloat16: 6e-2}  # DEV-12 is relative to max|o_ref|
 GRAD_RTOL = 1e-2
 
 
@@ -34,7 +33,7 @@ def make_inputs(G, T, log_decay, dtype, B=2, H=1, K=64, V=64):
 
 
 def run_both(inputs, backend, dtype):
-    """fla output (bf16 autocast if dtype is bf16) and the fp32 reference on the same inputs."""
+    """fla output (bf16 autocast if dtype is bf16) and the fp32 reference on the same inputs"""
 
     ref_inputs = [x.detach().float().requires_grad_() for x in inputs]
     with torch.autocast("cuda", dtype=torch.bfloat16, enabled=dtype == torch.bfloat16):
@@ -44,7 +43,7 @@ def run_both(inputs, backend, dtype):
 
 
 def check_forward(G, T, log_decay, dtype, backend, H=1, K=64):
-    """Assert the forward max-abs error is under max(abs_tol, rel_tol * max|o_ref|) (DEV-12)."""
+    """Assert the forward max-abs error is under max(abs_tol, rel_tol * max|o_ref|) (DEV-12)"""
 
     inputs = make_inputs(G, T, log_decay, dtype, H=H, K=K, V=K)
     with torch.no_grad():
@@ -56,7 +55,7 @@ def check_forward(G, T, log_decay, dtype, backend, H=1, K=64):
 
 
 def check_grads(G, T, log_decay, dtype, H=1, K=64):
-    """Assert fla_chunk gradients of q, k, v, g, beta match the reference (relative error)."""
+    """Assert fla_chunk gradients of q, k, v, g, beta match the reference (relative error)"""
 
     inputs = make_inputs(G, T, log_decay, dtype, H=H, K=K, V=K)
     o, o_ref, ref_inputs = run_both(inputs, "fla_chunk", dtype)
@@ -113,7 +112,7 @@ def test_probe_shape_forward_and_gradients(K, G, log_decay, dtype):
 @pytest.mark.parametrize("dtype", DTYPES)
 @pytest.mark.parametrize("K", [32, 16])
 def test_probe_shape_at_ablation_decay(K, dtype):
-    """H5 ablation runs at G=d_k >= 16 in the probe, on fla_recurrent."""
+    """H5 ablation runs at G=d_k >= 16 in the probe, on fla_recurrent"""
 
     check_forward(K, 256, -20.0, dtype, "fla_recurrent", K=K)
 
@@ -121,14 +120,14 @@ def test_probe_shape_at_ablation_decay(K, dtype):
 # Beyond the pass conditions above, reported separately.
 @pytest.mark.parametrize("dtype", DTYPES)
 def test_recurrent_forward_at_ablation_decay(dtype):
-    """H5 ablation (log-decay -20) runs on fla_recurrent (gates.ablate)."""
+    """H5 ablation (log-decay -20) runs on fla_recurrent (gates.ablate)"""
 
     check_forward(64, 256, -20.0, dtype, "fla_recurrent")
 
 
 @pytest.mark.parametrize("dtype", DTYPES)
 def test_chunk_at_strong_decay(dtype):
-    """Learned gates can go below -5; the chunk kernel runs without safe_gate."""
+    """Learned gates can go below -5; the chunk kernel runs without safe_gate"""
 
     check_forward(64, 256, -10.0, dtype, "fla_chunk")
     check_grads(64, 256, -10.0, dtype)
@@ -136,7 +135,7 @@ def test_chunk_at_strong_decay(dtype):
 
 @pytest.mark.parametrize("d_k,G", [(64, 1), (64, 64), (32, 1), (32, 32), (16, 1), (16, 16)])
 def test_tinylm_fla_chunk_matches_reference(d_k, G):
-    
+
     torch.manual_seed(0)
     ref = TinyLM(d_k=d_k, d_v=d_k, G=G, backend="reference").cuda()
     fla = TinyLM(d_k=d_k, d_v=d_k, G=G, backend="fla_chunk").cuda()

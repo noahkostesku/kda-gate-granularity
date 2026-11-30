@@ -1,7 +1,6 @@
 # kda-gate-granularity
 
 **How fine-grained should forgetting be in delta-rule linear attention?**
-CS4451 group project, Western University, fall 2026.
 
 ## Contents
 
@@ -25,12 +24,12 @@ The models are small (2 layers, about 0.65 M parameters), trained from scratch o
 
 Finer gates did not help in this setting.
 
-- **H1 is confirmed** With one lag band, one gate per head was at least as good as 32, and much better on the longest band (94.1 % vs 46.5 % accuracy)
+- **H1 is confirmed:** With one lag band, one gate per head was at least as good as 32, and much better on the longest band (94.1 % vs 46.5 % accuracy)
 - **H2a is not confirmed:** More lag bands per sequence did not make finer gates more useful (interaction near zero, p = 0.97)
 - **H2b is not confirmed:** With one band per sequence, G = 1 and G = 32 differed by about 1 point, but equivalence could not be shown: seed-to-seed variation was much larger than the pilot suggested, so the test was underpowered ([DEVIATIONS.md](DEVIATIONS.md), observation c)
 - **H3b is supported:** At the same number of decay rates per layer, four heads beat one head by 7 to 15 points. The four-head models also have twice the key and value width, so this shows that layout matters, not that head count alone does
-- **H5 is confirmed** Switching off the 20 % longest-lived gate groups cost 43 points on the longest band, against 30 for a random 20 % and 20 for the shortest-lived: the long-lived gates carry the long-range memory
-- **H4** (do learned half-lives cluster at the lag bands?) is exploratory.
+- **H5 is confirmed:** Switching off the 20 % longest-lived gate groups cost 43 points on the longest band, against 30 for a random 20 % and 20 for the shortest-lived: the long-lived gates carry the long-range memory
+- **H4 is exploratory:** Do learned half-lives cluster at the lag bands?
 
 All numbers are in [`results/final/`](results/final/); the verdicts are in [`results/final/analysis/tables/verdicts.csv`](results/final/analysis/tables/verdicts.csv).
 
@@ -79,7 +78,7 @@ DEVIATIONS.md     every change from the registered design, with reasons
 | `dev15_cutoff.json`, `dev15_listing_*.txt` | Which runs existed at the cutoff that chose primary vs replication data (DEV-15). |
 | `pilot/` | The pre-registered pilot record (its rows are also in `final/runs.csv`). |
 
-Model checkpoints are not included due to size.
+Figs. 1, 2 and 9 were drawn on design software, Fig. 9 from `final/exploratory/f9_m4_b5_b7_steps.csv`. Model checkpoints are not included due to size.
 
 ## Reproduce the analysis
 

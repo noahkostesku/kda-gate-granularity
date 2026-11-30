@@ -13,7 +13,7 @@ set -u
 
 # the fla-core wheel pinned in requirements-gpu.lock, downloaded only if missing
 FLA=$(grep '^fla-core==' requirements-gpu.lock)
-echo "== $FLA wheel in $WHEELS"
+echo "# $FLA wheel in $WHEELS"
 mkdir -p "$WHEELS"
 if ! ls "$WHEELS"/fla_core-"${FLA#*==}"-*.whl > /dev/null 2>&1; then
     python -m pip download -q --no-deps --only-binary :all: --index-url https://pypi.org/simple \

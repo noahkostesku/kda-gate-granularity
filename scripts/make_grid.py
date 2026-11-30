@@ -123,12 +123,11 @@ def write_manifest(rows: list[dict], path: Path):
 
 def main():
     """Parse the command line, expand the chosen sets and write the manifest"""
-    
+
     parser = argparse.ArgumentParser()
     parser.add_argument("sets", nargs="+", choices=list(SETS))
     parser.add_argument("--out", help="default: results/manifest[_<set>].csv")
-    parser.add_argument("--stage", choices=["1", "1b", "1c", "2", "2b"],
-                        help="pilot stage (required for pilot)")
+    parser.add_argument("--stage", choices=["1", "1b", "1c", "2", "2b"], help="pilot stage (required for pilot)")
     args = parser.parse_args()
     if ("pilot" in args.sets) != (args.stage is not None):
         parser.error("--stage goes with the pilot set, and the pilot needs it")

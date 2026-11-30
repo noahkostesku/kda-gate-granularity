@@ -68,7 +68,7 @@ General conventions (all tests):
 Non-inferiority uses a one-sided paired t-test of H0: mean(d) ≤ −δ. Its p-value enters Holm. A band
 PASSES if its Holm-adjusted p < α **AND** the lower bound of the 95 % t CI of mean(d) is > −δ.
 
-**Verdict:** Confirmed if 3 of 3 bands pass, partial if only 2 of 3 and rejected otherwise (finer gates
+**Verdict:** Confirmed if 3 / 3 bands pass, partial if only 2 / 3 and rejected otherwise (finer gates
 then help through capacity or optimization, not timescales). It's not evaluable if any band's test
 cannot be run.
 
@@ -88,16 +88,15 @@ median, the 2.5 % and 97.5 % quantiles (type 1), and the bootstrap probability o
 number of simultaneous timescales.
 
 **Test:** Binomial GLMM on the E2 runs (192):
-- `glmer(success ~ log2G * log2m + (1 | seed), family = binomial)` (lme4, bobyqa optimizer,
-maxfun 2·10⁵). Here, p = likelihood-ratio test against the additive model
+- `glmer(success ~ log2G * log2m + (1 | seed), family = binomial)`. Here, p = likelihood-ratio test against the additive model
 - `success ~ log2G + log2m + (1 | seed)`. CI of the interaction coefficient: profile likelihood, with
 a Wald fallback if profiling fails (the fallback is labelled in the output)
 
-The **Interaction passes** if the Holm-adjusted p < α **AND** the interaction estimate > 0 **AND** the
+The Interaction PASSES if the Holm-adjusted p < α **AND** the interaction estimate > 0 **AND** the
 lower bound of its 95 % CI > 0.
 
-The **G\* pattern passes** if the bootstrap-median G\*(m) is non-decreasing over m = 1, 2, 4, 8
-**and** the median G\*(8) > the median G\*(1).
+The G\* pattern PASSES if the bootstrap-median G\*(m) is non-decreasing over m = 1, 2, 4, 8
+**AND** the median G\*(8) > the median G\*(1).
 
 **Verdict:** Confirmed if both pass and not confirmed otherwise. It's also not evaluable if either cannot be computed.
 
@@ -151,8 +150,7 @@ than ablating a random 20 % or the shortest 20 %.
 8 seeds = 32 runs. Runs that failed on NaN/Inf loss are skipped, because their weights are not usable.
 
 **Ablation:** In each layer, k = floor(0.2 · H · G) whole groups are chosen: the longest-lived, the
-shortest-lived, or a random set from `rng([3_000_000 + seed, 0])`. This gives 3 groups at G = 16 and 6 at G = 32.Both layers are ablated at once by setting those groups' log-decay to −20. The ablated model runs
-on the `fla_recurrent` kernel and is scored on the run's hash-checked test set.
+shortest-lived, or a random set from `rng([3_000_000 + seed, 0])`. This gives 3 groups at G = 16 and 6 at G = 32.Both layers are ablated at once by setting those groups' log-decay to −20. The ablated model runs on the `fla_recurrent` kernel and is scored on the run's hash-checked test set.
 
 **Tests:** These are done _per run_, the drop on its longest band (b7) = baseline acc − ablated acc.
 - `H5_long_vs_random`: d = drop(long) − drop(random)
@@ -160,7 +158,7 @@ on the `fla_recurrent` kernel and is scored on the run's hash-checked test set.
 
 Each is tested with a two-sided Wilcoxon signed-rank test of d against 0 (which is a normal approximation).
 That p-value enters Holm. Each also reports the bootstrap 95 % CI of mean(d) (percentile, B = 10,000).
-A comparison **PASSES** if the Holm-adjusted p < α **AND** mean(d) > 0 **AND** the lower bound of the bootstrap CI is > 0.
+A comparison PASSES if the Holm-adjusted p < α **AND** mean(d) > 0 **AND** the lower bound of the bootstrap CI is > 0.
 
 **Verdict:** Confirmed if both comparisons pass, and not confirmed otherwise.
 
@@ -193,7 +191,7 @@ if outcomes were bimodal across seeds. The pilot was bimodal (section 7), so the
   all-bands-learned rate. The uncued robustness row is reported this way (descriptive only).
 
 ### Exploratory
-- **Time-to-learn** per band: `steps_to_leave_chance_band`, the first eval step (every 100 steps)
+- **Time-to-learn (TTL)** per band: `steps_to_leave_chance_band`, the first eval step (every 100 steps)
   at which the band's validation accuracy exceeds 5/256 (chance = 1/256). A band that never leaves
   chance is right-censored at the step budget (30,000). On the E2 run × band rows: Cox models `coxph(Surv(time, learned) ~ log2G + strata(seed))`, reported as the hazard ratio per doubling of G. One model is fitted pooled over all rows, one per m, and one per band. The pooled and m > 1 models use robust `cluster(run_id)` SEs. Kaplan–Meier median steps are reported per G × m and per G × m × band (outside Holm)
 - **H4** (section 2)
@@ -266,9 +264,7 @@ Condition IDs are never renumbered or reused (`src/conditions.py`). The MQAR anc
 
 ### Model
 
-For the model we have two pure KDA layers, each followed by a SwiGLU MLP (hidden 344). Pre-norm RMSNorm, d_model = 128, causal depthwise convs (kernel 4) on q/k/v, L2-normalized q/k, sigmoid β, and a per-head output RMSNorm over d_v. The gate dial is a low-rank projection d_model → d_k → H·G gives G raw values per head. The log-decay is g = −exp(A) · softplus(raw + b), and each of the G values is repeated d_k / G times
-across the key channels. The initialization is the same at every G, which has A = 0, gate bias b = −4.60
-(initial decay ≈ 0.99, half-life ≈ 69 tokens), and no random per-channel bias (fla's default is overridden).
+For the model we have two pure KDA layers, each followed by a SwiGLU MLP (hidden 344). Pre-norm RMSNorm, d_model = 128, causal depthwise convs (kernel 4) on q/k/v, L2-normalized q/k, sigmoid β, and a per-head output RMSNorm over d_v. The gate dial is a low-rank projection d_model → d_k → H·G gives G raw values per head. The log-decay is g = −exp(A) · softplus(raw + b), and each of the G values is repeated d_k / G times across the key channels. The initialization is the same at every G, which has A = 0, gate bias b = −4.60 (initial decay ≈ 0.99, half-life ≈ 69 tokens), and no random per-channel bias (fla's default is overridden).
 
 | | Headline (E1, E2, E2-ctrl, uncued) | E3 |
 |---|---|---|
@@ -530,4 +526,4 @@ Apply the corresponding pre-registered decision rule in Section 2 to determine t
 
 Every change made after registration (2026-11-01) to the design, the analysis code, the margins or the outcomes is logged in `DEVIATIONS.md` (DEV-1 to DEV-19, plus observations from an independent audit). None changes δ, α, the Holm family or a verdict rule.
 
-The files in this release differ from the registered versions in §10 only through the logged changes: `git hash-object analysis/stats.R analysis/figures.py` prints `044549caebb1e53938ca826eae747b42df307fd3` and `8f13ee2802f0b9e09bf1304ebfab1934d0045fed`.
+The files in this release differ from the registered versions in §10 only through the logged changes: `git hash-object analysis/stats.R analysis/figures.py` prints `044549caebb1e53938ca826eae747b42df307fd3` and `c4114c06e04158dea40ee80b794c7de33f270695`.

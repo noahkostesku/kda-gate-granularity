@@ -25,10 +25,7 @@ def compute_hashes():
 
     hashes = {}
     for cid, (name, *_) in CONDITIONS.items():
-        hashes[f"{cid}:{name}"] = {
-            str(n): make_test_set(condition_config(cid, n), cid, N_TEST)[1]
-            for n in N_PAIRS.get(name, DEFAULT_N_PAIRS)
-        }
+        hashes[f"{cid}:{name}"] = {str(n): make_test_set(condition_config(cid, n), cid, N_TEST)[1] for n in N_PAIRS.get(name, DEFAULT_N_PAIRS)}
     return hashes
 
 

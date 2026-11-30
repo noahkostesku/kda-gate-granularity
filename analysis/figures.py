@@ -30,7 +30,7 @@ def load_runs(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     long = pd.read_csv(path)
     long["failed"] = long["failed"].astype(str).str.lower() == "true"
     long["acc"] = long["test_acc"].fillna(CHANCE)  # a missing accuracy counts as chance
-    keys = ["run_id", "exp", "H", "d_k", "G", "m", "mixture", "key_cue", "seed", "lr", "steps", "failed"]
+    keys = ["run_id", "exp", "H", "d_k", "G", "m", "mixture", "key_cue", "seed", "lr", "steps", "failed", "gpu"]  # gpu is constant per run_id, carried for the DEV-16 control legend
     runs = long.groupby(keys, dropna=False).agg(acc=("acc", "mean"), bands=("band_id", lambda b: "-".join(map(str, sorted(b))))).reset_index()
     runs["success"] = (~runs["failed"]) & (runs["acc"] >= SUCCESS_ACC)
     return long, runs
@@ -112,11 +112,44 @@ def fig_e1(runs, out):
 
 
 # E2 headline
+def ctrl_legend_label(ctrl):
+    """DEV-16: between-sequence control legend, built from the plotted rows, naming the seeds per GPU type (e.g. "seeds 0-7, H100" or "seeds 0-3 H100, seeds 4-7 A100")"""
+
+    m = int(ctrl.m.iloc[0])
+
+    def short_gpu(name):
+        for tag in ("H100", "A100"):
+            if tag in str(name):
+                return tag
+        return str(name)
+
+    def seed_ranges(seeds):
+        seeds = sorted({int(s) for s in seeds})
+        parts, i = [], 0
+        while i < len(seeds):
+            j = i
+            while j + 1 < len(seeds) and seeds[j + 1] == seeds[j] + 1:
+                j += 1
+            parts.append(f"{seeds[i]}–{seeds[j]}" if j > i else f"{seeds[i]}")
+            i = j + 1
+        return ", ".join(parts)
+
+    tags = ctrl.gpu.map(short_gpu)
+    order = ctrl.assign(_t=tags).groupby("_t").seed.min().sort_values().index  # GPU types by lowest seed
+    groups = {t: seed_ranges(ctrl.seed[tags == t]) for t in order}
+    if len(groups) == 1:
+        (tag, rng), = groups.items()
+        body = f"seeds {rng}, {tag}"
+    else:
+        body = ", ".join(f"seeds {rng} {tag}" for tag, rng in groups.items())
+    return f"Between-sequence control (m = {m}; {body})"
+
+
 def fig_e2(runs, stats, out):
     """Accuracy and success rate against G for each m, G* starred, the H2b runs overlaid (H2a, H2b)"""
 
     e2 = runs[(runs.exp == "E2") & (runs.H == 1) & (runs.mixture == "within")]
-    ctrl = runs[(runs.exp == "E2ctrl") & runs.G.isin([1, 32])]
+    ctrl = runs[runs.exp == "E2ctrl"]  # all three registered cells, G in {1, 4, 32} (DEV-11)
     ctrl = ctrl[ctrl.seed.isin(stats["dev15"]["h2b"]["seeds"])]  # the seeds H2b used
     gstar = {int(r["m"]): r["G_star"] for r in stats["G_star"]["table"]}  # G* for each m
     levels = sorted(e2.G.unique())
@@ -131,7 +164,7 @@ def fig_e2(runs, stats, out):
             g = gstar[m]
             ax.scatter([g], [PCT * d[d.G == g][outcome].mean()], s=55, marker="*", color=SLOTS[i], edgecolors=INK, linewidths=0.5, zorder=4)
         cl = sorted(ctrl.G.unique())
-        ax.plot(cl, [PCT * ctrl[ctrl.G == g][outcome].mean() for g in cl], color=MUTED, ls="--", marker="s", label="E2-ctrl, H2b data (m = 4; s0-7 H100)", zorder=3)
+        ax.plot(cl, [PCT * ctrl[ctrl.G == g][outcome].mean() for g in cl], color=MUTED, ls="none", marker="s", label=ctrl_legend_label(ctrl), zorder=3)
         log2_axis(ax, levels)
         ax.set_ylabel(ylab)
         pct_axis(ax)
