@@ -527,7 +527,7 @@ regressions~\cite{cox1972} stratified by seed.
 The hypotheses, verdict rules, outcomes, fixed design, $\delta$ and the pilot record were frozen
 in a pre-registration before any main-grid run. Departures from the original design are logged, and Table~\ref{tab:dev} lists the material ones. Tags are those of the full deviation log, so they are not consecutive. DEV-1, 7, 11 and 13 were made before registration, and DEV-14 to 19 after it, some of them with results already seen.
 
-When DEV-14 added the A100 runs (9 November 2026), \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs had been collected, but no E3 or A100 result existed and H2b had not been computed. The log does not say whether any of the collected accuracies had been viewed. When DEV-15 set the rule for choosing between H100 and A100 data (11 November), we had already computed interim H1, H2a and H5 results, and the same output held some E2-ctrl cell means. No E3 result existed, no A100 replication result had been read, and H2b had not been computed. The rule depends only on which runs exist, not on their outcomes. DEV-17 moved the cutoff of that rule forward (14 November) with the same interim results known, and before any E3 or A100 replication result had been viewed. DEV-16, 18 and 19 changed a figure legend, the figure presentation and the released code. DEV-16 followed the interim results, and DEV-18 and 19 followed the final ones.
+When DEV-14 added the A100 runs (9 November 2026), \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs had been collected, and it is not recorded whether any of their accuracies had been viewed. No E3 or A100 result existed, and H2b had not been computed. When DEV-15 set the rule for choosing between H100 and A100 data (11 November), we had already computed interim H1, H2a and H5 results, and the same output held some E2-ctrl cell means. No E3 result existed, no A100 replication result had been read, and H2b had not been computed. The rule depends only on which runs exist, not on their outcomes. DEV-17 moved the cutoff of that rule forward (14 November) with the same interim results known, and before any E3 or A100 replication result had been viewed. DEV-16, 18 and 19 changed a figure legend, the figure presentation and the released code. DEV-16 followed the interim results, and DEV-18 and 19 followed the final ones.
 
 Two of the four pilot go/no-go criteria were not met (Table~\ref{tab:dev}).
 None of the deviations changes $\delta$, the significance level, the Holm family or a verdict rule. Runs were
@@ -544,7 +544,7 @@ bit-reproducible on the same GPU model.
 \toprule
 Tag & Change & Affects\\
 \midrule
-DEV-1 & Only a non-finite loss fails a run, which is then rerun once (never needed). Runs still at chance after a quarter of the
+DEV-1 & Only a non-finite loss fails a run, which is then rerun once (no rerun is recorded). Runs still at chance after a quarter of the
 budget are kept, not failed & failure rule\\
 \rowrule
 DEV-7 & MQAR anchor experiment (E0) deferred, because no generator for it was ever specified. The
@@ -559,8 +559,8 @@ DEV-13 & \Steps\ steps for every run, instead of a multiple of the step at which
 run left chance & all runs\\
 \rowrule
 DEV-14$^{\ast}$ & E3, its E2 comparison cells and part of E2-ctrl were run on A100 GPUs, as was the H5
-ablation. \emph{Seen:} no E3 or A100 result. \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs
-had been collected (whether any accuracy had been viewed was not logged), and H2b had not been computed & H2b, H3 data source, H5 hardware\\
+ablation. \emph{Seen:} no E3 or A100 result, and no H2b test. \RunsAtDevFourteen\ of the \RunsRegistered\ registered
+runs had been collected, and it is not recorded whether any of their accuracies had been viewed & H2b, H3 data source, H5 hardware\\
 \rowrule
 DEV-15$^{\ast}$ & The registered H100 runs of E3 and E2-ctrl were made as well, and a rule based only on which runs
 exist made H100 primary and A100 the replication. \emph{Seen:} interim H1, H2a and H5 results and some
@@ -615,7 +615,7 @@ the post hoc analyses carry no error control and are labeled wherever they appea
 \section{Results and Discussion}\label{sec:results}
 % =====================================================================================
 
-All runs finished. Every recorded run is a first attempt with no non-finite loss, so the rerun rule (DEV-1, Table~\ref{tab:dev}) was never used. Of the \HolmN\ confirmatory tests in Table~\ref{tab:holm}, \HolmNPass\ pass. H1 and H5 are confirmed, H2a is not confirmed, H2b is inconclusive, and the layout-effect test for H3b is supported. Unless noted otherwise, differences are in accuracy points and are computed as $G=1$ minus $G=\Gmax$, and intervals are 95\,\%. Per-cell descriptive statistics are in Table~\ref{tab:desc} (appendix).
+All runs finished. No rerun is recorded: every run record is a first attempt with no non-finite loss (DEV-1, Table~\ref{tab:dev}). Of the \HolmN\ confirmatory tests in Table~\ref{tab:holm}, \HolmNPass\ pass. H1 and H5 are confirmed, H2a is not confirmed, H2b is inconclusive, and the layout-effect test for H3b is supported. Unless noted otherwise, differences are in accuracy points and are computed as $G=1$ minus $G=\Gmax$, and intervals are 95\,\%. Per-cell descriptive statistics are in Table~\ref{tab:desc} (appendix).
 
 \begin{table*}[t]
 \centering
