@@ -209,12 +209,12 @@ write.csv(res, OUT, row.names = FALSE)
 signed <- function(x, digits) sprintf("\\ensuremath{%s}%.*f", ifelse(round(x, digits) < 0, "-", "+"), digits, abs(x))
 pval <- function(p) if (p < 0.001) sub("e([-+])0*([0-9]+)", "\\\\times10^{\\1\\2}", sprintf("\\ensuremath{%.1e}", p)) else sprintf("%.3f", p)
 macro <- function(name, value) sprintf("\\newcommand{\\%s}{%s}", name, value)
-NAMES <- c(H2a = "SensHTwoa", Gstar4 = "SensGstar", Gstar_m4_G1 = "SensGstarGone", H3 = "SensHThree", H3_LRT = "SensHThreeLRT", H3_seed = "SensHThreeSeed",
+NAMES <- c(H2a = "SensHTwoa", Gstar4 = "SensGstar", Gstar_m4_G1 = "SensGstarGone", H3_TOST_HG4 = "SensHThreeHGFour", H3 = "SensHThree", H3_LRT = "SensHThreeLRT", H3_seed = "SensHThreeSeed",
            H5_long_vs_random = "SensHFiveRandom", H5_long_vs_short = "SensHFiveShort", H5_seed_vs_random = "SensHFiveSeedRandom", H5_seed_vs_short = "SensHFiveSeedShort")
 tex <- c("% written by analysis/exploratory/pilot_repeat_sensitivity.R, do not edit by hand", "% post hoc, results without the registered runs that repeat a pilot run")
 for (id in names(NAMES)) {
   x <- less[less$id == id, ]
-  points <- grepl("^H5|^Gstar_m4", id)  # accuracy differences are printed in points
+  points <- grepl("^H5|^Gstar_m4|^H3_TOST", id)  # accuracy differences are printed in points
   k <- if (points) 100 else 1
   dg <- if (points) 1 else if (id == "H2a") 3 else 2
   tex <- c(tex, macro(paste0(NAMES[[id]], "N"), x$n))
