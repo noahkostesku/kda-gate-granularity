@@ -33,6 +33,7 @@
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \input{numbers.tex}
 \input{numbers_posthoc.tex}% post hoc H5 seed-level check
+\input{numbers_posthoc_h3.tex}% post hoc H3 seed-level check
 \providecommand{\ETwoMEightPairSD}{23.5}
 \providecommand{\ETwoMEightSDRatio}{7}
 \newcommand{\RunsAtDevFourteen}{284}% registered runs collected when DEV-14 was decided (DEVIATIONS.md)
@@ -574,8 +575,8 @@ DEV-16, 18, 19$^{\ast}$ & A figure legend, the figure presentation and a cleanup
 \midrule
 Note & Post hoc: the diagnostics behind Figs.~\ref{fig:coord}, \ref{fig:steps}
 and~\ref{fig:curves} were written after interim results had been seen. The plots in Figs.~\ref{fig:steps}
-and~\ref{fig:curves}, the kernel re-scoring (Section~\ref{sec:threats}) and the seed-level H5 check
-(Section~\ref{sec:h5}) were added after the final analysis & exploratory only\\
+and~\ref{fig:curves}, the kernel re-scoring (Section~\ref{sec:threats}) and the seed-level checks of H3 and H5
+(Sections~\ref{sec:h3} and~\ref{sec:h5}) were added after the final analysis & exploratory only\\
 \rowrule
 Note & Go/no-go: two of four pilot criteria were not met at $m=4$. $G=\Gmax$ was to lead $G=1$ by at least
 \GoNoGoGap\pts and led by \PilotGap. The pilot record applied the pre-declared null framing, a rule written for
@@ -612,7 +613,7 @@ task synthetic, and the results come from one gate initialization and one traini
 
 With \NSeeds\ seeds and bimodal outcomes, statistical power is the main limit on
 statistical-conclusion validity, and Section~\ref{sec:h2a} reports how far the main-grid spread
-exceeded the pilot SD that set $\delta$, by about \HTwobSDRatio\ to \ETwoMEightSDRatio\ times. The registered H5 test also treats runs that share a seed as independent (Section~\ref{sec:h5} adds a seed-level check). The fixed budget truncates slow learners, and
+exceeded the pilot SD that set $\delta$, by about \HTwobSDRatio\ to \ETwoMEightSDRatio\ times. The registered H5 test treats runs that share a seed as independent, and the H3b model assumes one layout effect for all seeds (Sections~\ref{sec:h3} and~\ref{sec:h5} add post hoc seed-level checks). The fixed budget truncates slow learners, and
 the post hoc analyses carry no error control and are labeled wherever they appear.
 
 % =====================================================================================
@@ -744,6 +745,8 @@ H3 asks whether four heads can substitute for finer gates within one head when t
 The direction of the effect is descriptive because H3b tests for a layout effect, not which layout is better. In the primary H100 runs, the four-head model had a positive point estimate at every matched $H\cdot G$, although the interval at $H\cdot G=16$ included zero (Table~\ref{tab:h3}). The comparison is not fully controlled. Despite equal state size, the four-head models have greater total key/value width and more parameters (Section~\ref{sec:model}). We can therefore say that these layouts differed, but not that head count alone caused the difference.
 
 The A100 rerun used the same seeds, and thus the same data and initialization, but consisted of new runs. It reproduced the positive direction at each matched $H\cdot G$, the failed equivalence test, and a significant overall layout effect ($p=\HThreeRepLRTPSci$, Table~\ref{tab:h3}). Because it reuses seeds, this checks hardware numerics rather than seed-to-seed variation. The sign of the advantage was more stable than its size. The advantage shrank as $H\cdot G$ increased on H100 but grew on A100, so we do not interpret that pattern as a trend.
+
+The deciding test uses \HThreeLRTN\ runs from \HThreeSeedN\ seeds. Its mixed model gives each seed its own baseline but assumes one layout effect common to all seeds. In a post hoc check, unadjusted and outside the Holm family, we counted each seed once by averaging its four-head minus one-head difference over the six matched cells. The estimates in Table~\ref{tab:h3} had already been seen, so this check was not blind. On H100 the difference was positive in \HThreeSeedNPos\ of \HThreeSeedN\ seeds, with a mean of \HThreeSeedEst\ on the logit scale (95\,\% interval over seeds \ci{\HThreeSeedBootLo}{\HThreeSeedBootHi} bootstrap and \ci{\HThreeSeedTLo}{\HThreeSeedTHi} $t$, exact Wilcoxon $p=\HThreeSeedP$, the smallest value \HThreeSeedN\ seeds allow). H3b therefore also holds at the seed level. The A100 rerun gave a similar result (\HThreeRepSeedEst, \HThreeRepSeedNPos\ of \HThreeSeedN\ seeds positive), but it reuses the same seeds and is not independent evidence.
 
 \subsection{H5: removing the longest-lived gates hurt long-lag recall most (ablated runs)}\label{sec:h5}
 H5 is \HFiveVerdict\ (Table~\ref{tab:holm}, Fig.~\ref{fig:h5}). The test compares the loss in b7 accuracy after forcing selected gate groups to forget immediately. Removing the longest-lived \AblationPct\,\% caused a drop \HFiveLongVsRandomEstAbs\pts larger than removing a random \AblationPct\,\%, and \HFiveLongVsShortEstAbs\pts larger than removing the shortest-lived \AblationPct\,\%. Both comparisons pass the pre-registered test, though the effect is uneven across runs. Of the \HFiveLongVsRandomN\ runs, \HFiveNBaselineNotLearned\ had not learned b7 at baseline, leaving little accuracy to lose, while \HFiveNAllCollapse\ runs lost more than \LearnedPct\pts whichever set was removed. On the shortest band, the pattern reverses, with removing the shortest-lived groups costing the most.
