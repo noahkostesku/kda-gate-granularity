@@ -59,6 +59,7 @@ analysis/
   reproduce.py      one command that rebuilds the reported outputs
   stats.R           every test and verdict (frozen (prereg.md §10))
   figures.py        the planned figures (frozen (prereg.md §10))
+  paper.mplstyle    the figure style; the text is Inter Regular, bundled in fonts/
   exploratory/      post hoc scripts (not pre-registered)
 tests/            pytest suite + fixtures/ pins test-set hashes
 results/          see below
@@ -100,7 +101,7 @@ python analysis/reproduce.py --out results/final
 git status --short results/final
 ```
 
-With R 4.3.2 and lme4 2.0.1 (the versions recorded in `results.json`), every table, JSON and PNG is byte-identical, so only the six figure PDFs show as changed (they embed a creation date). Other versions may differ in the last digits.
+With R 4.3.2 and lme4 2.0.1 (the versions recorded in `results.json`) and matplotlib 3.11.2, every table, JSON and result figure is byte-identical. Other versions may differ in the last digits, or in the pixels of the figure PNGs.
 
 To read the outputs: find a hypothesis in `tables/verdicts.csv`, then its tests in `tables/tests.csv`; the verdict rules are in [prereg.md](prereg.md) §2.
 

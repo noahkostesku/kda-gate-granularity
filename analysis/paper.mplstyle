@@ -1,5 +1,11 @@
 # style of every figure in the paper, drawn at printed size with 8 pt text (DEV-18)
+# all text in Inter Regular, bundled in analysis/fonts and registered by each figure script
+font.family: Inter
+mathtext.fontset: custom
+mathtext.rm: Inter
+mathtext.cal: Inter
 figure.dpi: 150
+savefig.dpi: 300
 figure.constrained_layout.use: True
 font.size: 8
 axes.titlesize: 8

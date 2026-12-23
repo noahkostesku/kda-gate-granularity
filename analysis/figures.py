@@ -21,6 +21,7 @@ BAND_COLOUR = {0: SLOTS[0], 7: SLOTS[6]}  # one colour per E1 band
 PCT = 100                   # accuracies are plotted in per cent
 COL_W, FULL_W = 3.5, 7.16   # printed widths in inches, one IEEE column and the full text width
 
+matplotlib.font_manager.fontManager.addfont(Path(__file__).with_name("fonts") / "Inter-Regular.ttf")  # the typeface paper.mplstyle names
 plt.style.use(Path(__file__).with_name("paper.mplstyle"))  # the paper's figure style, shared by every figure script
 
 
@@ -83,10 +84,10 @@ def legend_above(fig, handles=None, labels=None, ncol=None):
 
 
 def save(fig, out: Path, name: str):
-    """Save the figure as <name>.pdf and close it"""
+    """Save the figure as <name>.png and close it"""
 
-    fig.canvas.draw()  # one draw first settles the layout, which keeps the PDFs as published
-    fig.savefig(out / f"{name}.pdf")
+    fig.canvas.draw()  # one draw first settles the layout, which keeps the figures as published
+    fig.savefig(out / f"{name}.png")
     plt.close(fig)
     print(f"  {name}")
 

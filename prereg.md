@@ -526,4 +526,4 @@ Apply the corresponding pre-registered decision rule in Section 2 to determine t
 
 Every change made after registration (2026-11-01) to the design, the analysis code, the margins or the outcomes is logged in `DEVIATIONS.md` (DEV-1 to DEV-19, plus observations from an independent audit). None changes δ, α, the Holm family or a verdict rule.
 
-The files in this release differ from the registered versions in §10 only through the logged changes: `git hash-object analysis/stats.R analysis/figures.py` prints `044549caebb1e53938ca826eae747b42df307fd3` and `c4114c06e04158dea40ee80b794c7de33f270695`.
+The files in this release differ from the registered versions in §10 only through the logged changes: `git hash-object analysis/stats.R analysis/figures.py` prints `044549caebb1e53938ca826eae747b42df307fd3` and `8dbb2d4ce198f40c829032d05ad0ae669098d773`.

@@ -20,11 +20,15 @@ G_LEVELS = (1, 2, 4, 8, 16, 32)
 CHANCE = 1 / 256
 LEARNED = 0.5  # a band counts as learned once its validation accuracy passes 50 %
 B7_LO = 724    # shortest lag of band b7
+B5_LAG, B7_LAG = (244, 344), (724, 1024)  # lag spans of bands b5 and b7, for the Fig. A2 legend
+B5_COLOR, B7_COLOR = "#1baf7a", "#6250d6"  # b5 green, b7 purple, matching the seed palette slots
+BUDGET_K = 30  # training budget in thousands of steps; a band unlearned by here sits in the "never" lane
 SEED_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]  # one colour per seed
 INK2 = "#52514e"  # axis colour, the same as in paper.mplstyle
 COL_W, FULL_W = 3.5, 7.16  # printed widths in inches, one IEEE column and the full text width
 PCT = 100  # accuracies are plotted in per cent
 
+matplotlib.font_manager.fontManager.addfont(Path(__file__).parent.parent / "fonts" / "Inter-Regular.ttf")  # the typeface paper.mplstyle names
 plt.style.use(Path(__file__).parent.parent / "paper.mplstyle")  # the paper's figure style, shared by every figure script
 
 
@@ -63,10 +67,10 @@ def write_csv(name, rows):
         w.writerows(rows)
 
 
-def paper_pdf(fig, name):
-    """Save a figure as a PDF without a creation date, so a rerun gives the same file"""
+def paper_png(fig, name):
+    """Save a figure as a PNG"""
 
-    fig.savefig(OUT / name, metadata={"CreationDate": None})
+    fig.savefig(OUT / name)
     plt.close(fig)
 
 
@@ -86,7 +90,7 @@ def paper_a1(curves):
     axes[0].set_yticks(range(0, 101, 20))
     fig.supxlabel("Training step (thousands)")
     fig.legend([plt.Line2D([], [], color=c, lw=1.2) for c in SEED_COLORS], [f"seed {s}" for s in SEEDS], loc="outside upper center", ncol=len(SEEDS))
-    paper_pdf(fig, "a1_e1_b7_val_curves.pdf")
+    paper_png(fig, "a1_e1_b7_val_curves.png")
 
 
 def paper_f8(rows):
@@ -102,7 +106,7 @@ def paper_f8(rows):
     ax.set_ylim(-2, 102)
     ax.set_yticks(range(0, 101, 20))
     fig.legend([plt.Line2D([], [], ls="", marker=mk, ms=4.5, color=INK2) for mk in ("s", "o")], ["G = 8", "G = 32"], loc="outside upper center", ncol=2)
-    paper_pdf(fig, "1c_e1_b7_longlived_vs_acc.pdf")
+    paper_png(fig, "1c_e1_b7_longlived_vs_acc.png")
 
 
 # item 1, E1 band b7
@@ -144,6 +148,54 @@ def crossing_step(st, acc, level=LEARNED):
     return int(st[hit[0]]) if hit.size else None
 
 
+def _step_k(v):
+    """A crossing step in thousands, or None, from either an int (pipeline) or a csv string"""
+
+    return None if v in (None, "", "None") else int(v) / 1000
+
+
+def paper_f9(rows):
+    """Fig. A2, the first eval step at which b5 and b7 pass 50 % validation accuracy, one panel per G and
+    one row per seed; a band not learned within the budget sits hollow in the grey "never" lane"""
+
+    never_x = BUDGET_K + 4         # centre of the "never" lane, past the budget
+    nx5, nx7 = never_x - 1, never_x + 1  # the two bands' hollow markers, nudged apart so both read
+    by = {(int(r["G"]), int(r["seed"])): r for r in rows}
+    Gs = sorted({int(r["G"]) for r in rows})
+    fig, axes = plt.subplots(1, len(Gs), figsize=(FULL_W, 1.9), sharey=True)
+    for j, (ax, G) in enumerate(zip(axes, Gs)):
+        ax.axvspan(never_x - 3, never_x + 3, color="#e4e3df", zorder=0)  # the grey "never" lane
+        for s in SEEDS:
+            r = by.get((G, s))
+            if r is None:
+                continue
+            x5, x7 = _step_k(r["step_b5_gt50"]), _step_k(r["step_b7_gt50"])
+            px5 = x5 if x5 is not None else nx5
+            px7 = x7 if x7 is not None else nx7
+            if x5 is not None or x7 is not None:  # a span only where a band was learned; both-never is no gap, so no line
+                ax.plot([px5, px7], [s, s], color=INK2, lw=0.6, zorder=1)  # dumbbell: b5 -> b7, or learned -> never lane
+            ax.scatter([px5], [s], marker="o", s=22, zorder=3, lw=0.8,
+                       color=B5_COLOR if x5 is not None else "white", edgecolor=B5_COLOR if x5 is not None else INK2)
+            ax.scatter([px7], [s], marker="D", s=20, zorder=3, lw=0.8,
+                       color=B7_COLOR if x7 is not None else "white", edgecolor=B7_COLOR if x7 is not None else INK2)
+        ax.set_title(f"({chr(97 + j)}) G = {G}", loc="left")
+        ax.set_xticks([0, 10, 20, never_x])
+        ax.set_xticklabels(["0", "10", "20", "never"])
+        ax.set_xlim(-2, never_x + 4)
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("Seed")
+    axes[0].set_yticks(list(SEEDS))
+    axes[0].set_ylim(max(SEEDS) + 0.6, min(SEEDS) - 0.6)  # seed 0 at the top
+    fig.supxlabel("First evaluation step above 50 % validation accuracy (thousands)")
+    handles = [plt.Line2D([], [], ls="", marker="o", ms=4.5, color=B5_COLOR),
+               plt.Line2D([], [], ls="", marker="D", ms=4.5, color=B7_COLOR),
+               plt.Line2D([], [], ls="", marker="o", ms=4.5, mfc="white", mec=INK2, mew=0.8)]
+    labels = [f"b5 (lags {B5_LAG[0]}–{B5_LAG[1]:,})", f"b7 (lags {B7_LAG[0]}–{B7_LAG[1]:,})",
+              f"not reached in {BUDGET_K * 1000:,} steps"]
+    fig.legend(handles, labels, loc="outside upper center", ncol=3)
+    paper_png(fig, "f9_m4_b5_b7_learn_step.png")
+
+
 def f9():
     """Data of Fig. 9, the first eval step at which b5 and b7 pass 50 % validation accuracy, per E2 m = 4 run"""
 
@@ -154,6 +206,7 @@ def f9():
             t = r["test"]["per_band"]
             rows.append({"G": G, "seed": s, "step_b5_gt50": crossing_step(*curve(r, 5)), "step_b7_gt50": crossing_step(*curve(r, 7)), "test_b5": round(t["5"]["acc"], 4), "test_b7": round(t["7"]["acc"], 4)})
     write_csv("f9_m4_b5_b7_steps.csv", rows)
+    paper_f9(rows)
     return rows
 
 
