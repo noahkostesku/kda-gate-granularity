@@ -19,7 +19,7 @@
 
 % ---------------------------------------------------------------- conventions
 % Every number in the text is a macro from numbers.tex (analysis/paper_numbers.py). Never type one.
-% Typed by hand: labels only (G=1, m=4, b7, E2, H3, O1, DEV-14, H100) and the 95 % / 90 % levels.
+% Typed by hand: labels only (G=1, m=4, b7, E2, H3, DEV-14, H100) and the 95 % / 90 % levels.
 % Red [TBD]: not available yet.
 \newcommand{\TBD}{\textcolor{red}{\textnormal{[TBD]}}}
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
@@ -91,7 +91,7 @@ London, ON, Canada\\
 \maketitle
 
 \begin{abstract}
-Linear-attention models use fixed-size state and must forget, but the appropriate granularity of decay is unclear. Direct architecture comparisons focus on per-head and per-key-channel gates, leaving timescale coverage confounded with added capacity. We swept intermediate gate granularities at fixed state size in small models trained from scratch on synthetic associative recall. The design varied the number of lag bands within a sequence, included a between-sequence control, compared four heads with within-head gates at matched state size, and ablated the longest-lived gates. Hypotheses, an equivalence margin, and Holm-corrected tests were pre-registered. To our knowledge, this is the first controlled sweep of intermediate decay granularity in delta-rule linear attention. At one timescale, one gate per head was non-inferior to one gate per key channel and scored \HOneBSevenEstAbs\ accuracy points higher at the longest lag under the fixed training budget and shared gate initialization. The multi-timescale tests were underpowered or inconclusive, so they did not establish that more bands require more gates. Four heads scored higher than finer gates in one head at matched state size, but those models also differed in key/value width and parameter count. Removing the longest-lived gates hurt long-lag recall more than removing random or short-lived gates. Within this synthetic setting, the results give no reason to use finer than one decay per head. Future work should train longer, tune learning rates by granularity, vary gate initialization, and match head width and parameter count. A methodological lesson is to estimate seed variance before setting an equivalence margin.
+Linear-attention models use fixed-size state and must forget, but the appropriate granularity of decay is unclear. Direct architecture comparisons focus on per-head and per-key-channel gates, leaving timescale coverage confounded with added capacity. We swept intermediate gate granularities at fixed state size in small models trained from scratch on synthetic associative recall. The design varied the number of lag bands within a sequence, included a between-sequence control, compared four heads with within-head gates at matched state size, and ablated the longest-lived gates. Hypotheses, an equivalence margin, and Holm-corrected tests were pre-registered. To our knowledge, this is the first controlled sweep of intermediate decay granularity in delta-rule linear attention. At one timescale, one gate per head was non-inferior to one gate per key channel and scored \HOneBSevenEstAbs\ accuracy points higher at the longest lag under the fixed training budget and shared gate initialization. The multi-timescale tests were underpowered or inconclusive, so they did not establish that more bands require more gates. Four heads scored higher than finer gates in one head at matched state size, but those models also differed in key/value width and parameter count. Removing the longest-lived gates hurt long-lag recall more than removing random or short-lived gates. Within this synthetic setting, the results give no reason to use finer than one decay per head. Future work should train longer, tune learning rates by granularity, vary gate initialization, and match head width and parameter count.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -105,7 +105,7 @@ Linear-attention models replace softmax attention's growing key--value cache wit
 
 Finer decay could help because separate channels can forget at different rates and hold several timescales at once, or simply because more gates add capacity in how the state forgets. The published comparisons summarized in Section~\ref{sec:related} and Table~\ref{tab:related} compare only per-head and per-channel decay, or vary the granularity of something other than decay. We are not aware of a controlled sweep across intermediate settings or a comparison that separates simultaneous-timescale coverage from added capacity.
 
-We therefore examine the settings between those endpoints in a controlled, pre-registered empirical study of an established design choice, not a new architecture. The design separates timescale coverage from added capacity. The dial $G$ is the number of independent decay gates per head and $d_k$ is the number of key channels per head. Each gate is shared by $d_k/G$ adjacent channels of the head's $d_k$-dimensional key, which together form a gate group, so $G=1$ ties every channel to one decay and $G=d_k$ is full KDA. Apart from the width of the gate projection, nothing else in the architecture changes with $G$. A simple heuristic argument (Section~\ref{sec:theory}), stated before the main experiments, predicts that the number of gates needed grows with the number of simultaneous timescales~$m$. We ask four research questions. (RQ1) Does recall at a single timescale need more than one gate? (RQ2) Does the granularity needed grow with the number of simultaneous timescales, and only when they occur within one sequence? (RQ3) Can extra heads substitute for within-head gates at equal state size? (RQ4) Do the learned half-lives match the timescales in the task, and are the slowest gates necessary for long-lag recall? Section~\ref{sec:objectives} turns these questions into objectives and hypotheses.
+We therefore examine the settings between those endpoints in a controlled, pre-registered empirical study of an established design choice, not a new architecture. The design separates timescale coverage from added capacity. The dial $G$ is the number of independent decay gates per head and $d_k$ is the number of key channels per head. Each gate is shared by $d_k/G$ adjacent channels of the head's $d_k$-dimensional key, which together form a gate group, so $G=1$ ties every channel to one decay and $G=d_k$ is full KDA. Apart from the width of the gate projection, nothing else in the architecture changes with $G$. A simple heuristic argument (Section~\ref{sec:theory}), stated before the main experiments, predicts that the number of gates needed grows with the number of simultaneous timescales~$m$. We ask four research questions. (RQ1) Does recall at a single timescale need more than one gate? (RQ2) Does the granularity needed grow with the number of simultaneous timescales, and only when they occur within one sequence? (RQ3) Can extra heads substitute for within-head gates at equal state size? (RQ4) Do the learned half-lives match the timescales in the task, and are the slowest gates necessary for long-lag recall? Section~\ref{sec:hypotheses} maps these questions to hypotheses.
 
 In brief, finer gates within one head did not improve single-timescale recall. The multi-timescale tests were inconclusive, because they were underpowered and the task did not force the model to clear old associations (Section~\ref{sec:h2a}). The four-head layout scored higher at matched state size, although it also differed in key/value width and parameter count (Section~\ref{sec:h3}). Ablating the longest-lived gates hurt long-lag recall most. For practice, in this implementation, with shared gate initialization and a fixed training budget, the results offer no reason to go finer than one decay per head, and they motivate testing more carefully matched head layouts. For theory, they give no evidence that added gate capacity alone helps, and they leave the timescale-coverage account unresolved. These findings are limited to a small synthetic setting and do not establish how the trade-off behaves in language models (Section~\ref{sec:limitations}).
 
@@ -118,8 +118,8 @@ Our contributions are:
 \item A comparison of heads against within-head gates at equal state size, and an ablation test of whether the longest-lived learned gates carry long-lag recall.
 \end{itemize}
 
-The rest of the report is organized as follows. Section~\ref{sec:background} reviews the delta rule, decay as shrinkage, and prior work on decay granularity, and states the research gap. Section~\ref{sec:methods} gives the research objectives and methodology. Section~\ref{sec:results} reports the confirmatory, exploratory, and post hoc results, then
-discusses them and their limitations. Section~\ref{sec:conclusion} gives conclusions, future work, and lessons learned. The appendix holds per-cell descriptive statistics, training curves and the stepping-stone diagnostic.
+The rest of the paper is organized as follows. Section~\ref{sec:background} reviews the delta rule, decay as shrinkage, and prior work on decay granularity, and states the research gap. Section~\ref{sec:methods} gives the hypotheses and methods. Section~\ref{sec:results} reports the confirmatory, exploratory, and post hoc results, then
+discusses them and their limitations. Section~\ref{sec:conclusion} gives conclusions and future work. The appendix holds per-cell descriptive statistics, training curves and the stepping-stone diagnostic.
 
 
 \section{Background and Related Work}\label{sec:background}
@@ -206,41 +206,8 @@ Prior work leaves the accuracy-versus-granularity curve unclear. The studies sum
 \section{Methods}\label{sec:methods}
 % =====================================================================================
 
-\subsection{Research objectives and hypotheses}\label{sec:objectives}
-Each research question of Section~\ref{sec:intro} becomes one objective, so objectives O1--O4 answer RQ1--RQ4 and address the gaps identified in Section~\ref{sec:gap}. A fifth objective, O5, a small-scale language-model check, was optional and was not pursued. Table~\ref{tab:objectives} lists the objectives with their significance for research and practice and maps each to its pre-registered hypotheses, and Table~\ref{tab:hyp} gives those hypotheses with their tests and verdict rules. H1 concerns recall at a single timescale, H2a and H2b the number of simultaneous timescales, H3 heads against within-head gates, and H5 and H4 the learned half-lives (H4 is exploratory and listed last). Table~\ref{tab:grid} lists the experiments that feed each hypothesis, and Section~\ref{sec:design} defines the outcomes and the equivalence margin $\delta$.
-
-\begin{table*}[t]
-\centering
-\caption{Research objectives, their significance for research and practice, and the hypotheses
-that address them.}\label{tab:objectives}
-\footnotesize
-\renewcommand{\tabularxcolumn}[1]{m{#1}}% vertically centre the X column
-\newcolumntype{M}[1]{>{\raggedright\arraybackslash}m{#1}}% vertically centred fixed columns
-\newcommand{\rowrule}{\midrule[0.2pt]}% thin separator between rows
-\begin{tabularx}{\textwidth}{@{}lM{0.31\textwidth}>{\raggedright\arraybackslash}XM{0.115\textwidth}@{}}
-\toprule
-ID & Objective & Why it matters (research / practice) & Hypotheses\\
-\midrule
-O1 & Measure recall vs $G$ on single-timescale recall & Tests whether gains come from capacity or
-timescale coverage / tells designers whether per-channel decay is wasted on simple recall & H1\\
-\rowrule
-O2 & Test whether the smallest sufficient granularity $\Gs$ grows with the number of simultaneous
-timescales $m$ & Core mechanistic claim / could inform a rule for choosing gate granularity &
-$\Gs(m)$, H2a, H2b\\
-\rowrule
-O3 & Separate within-head granularity from head count at equal state size & Bears on why
-scalar-decay models (Mamba-2, Gated DeltaNet) stay competitive / informs the heads-vs-channels
-trade-off & H3\\
-\rowrule
-O4 & Characterize learned half-lives and test whether slow gate groups are causally necessary & Moves
-from correlation to mechanism, comparing learned half-lives with the lag bands and then removing the
-slowest gates / shows which gates a model can afford to lose & H5, H4 (exploratory)\\
-\rowrule
-O5 & Check the direction of effects in small-scale language modeling & External validity /
-positions the results against Qin et al.~\cite{qin2025decay} & none (optional, not pursued)\\
-\bottomrule
-\end{tabularx}
-\end{table*}
+\subsection{Research questions and hypotheses}\label{sec:hypotheses}
+RQ1 (a single timescale) is tested by H1, RQ2 (several simultaneous timescales) by H2a and H2b, RQ3 (heads against within-head gates) by H3, and RQ4 (learned half-lives) by H5 and the exploratory H4. Table~\ref{tab:hyp} gives the pre-registered hypotheses with their tests and verdict rules, Table~\ref{tab:grid} lists the experiments that feed each hypothesis, and Section~\ref{sec:design} defines the outcomes and the equivalence margin $\delta$.
 
 \begin{table*}[t]
 \centering
@@ -298,7 +265,7 @@ Table~\ref{tab:grid}, and ``success'' (macro accuracy of at least \SuccessPct\,\
 \end{minipage}
 \end{table*}
 
-\subsection{Research methodology}\label{sec:methodology}
+\subsection{Approach}\label{sec:methodology}
 To answer the research questions, we train small models under controlled conditions and test pre-registered hypotheses. The main architectural factor, $G$, is varied in a single code path with identical gate initialization, while the state size, learning rate, step budget and data are held fixed. This separates granularity from parameterization and from the initial spread of decay rates. The outcomes are measured on synthetic tasks, because a synthetic task lets us set the number of simultaneous timescales by design (Section~\ref{sec:gap}). Runs are paired by seed, which removes data variation from every contrast. We pre-registered the analysis~\cite{nosek2018prereg} because a null was a live outcome, and non-inferiority and equivalence tests let a null count as evidence rather than as a failure to find an effect. The one-head design is justified in Section~\ref{sec:theory}. The subsections below give the heuristic prediction, the design, the model and gate dial, the task and data, training and the pilot, the statistical analysis, the pre-registration and its deviations, and the threats to validity.
 
 \subsubsection{Theory and predictions}\label{sec:theory}
@@ -447,8 +414,8 @@ The initialization is the same at every $G$, with $A=0$ and gate bias $b=\GateBi
 group, an initial decay of about \InitDecay\ (half-life about \InitHalfLife\ tokens). This also holds
 the initial range of decay fixed across $G$, which Section~\ref{sec:related} identifies as a confound. The flash-linear-attention default~\cite{fla_software} draws a random bias per channel, which would hand $G=d_k$ a spread of timescales at step zero for free, so we override it.
 
-\subsubsection{Task, data and instrument}\label{sec:task}
-The data are generated, not collected. The instrument is a seeded generator that produces every
+\subsubsection{Task and data}\label{sec:task}
+All data come from a seeded generator that produces every
 sequence in the associative-recall format of MQAR~\cite{arora2024zoology}, with lags set by design
 instead of drawn from one distribution. Each run records its
 per-band test accuracy, learning curves, time-to-learn and a summary of its learned gates.
@@ -535,7 +502,7 @@ Some registered runs were also not new. The pre-registration says that pilot run
 
 When DEV-14 added the A100 runs (9 November 2026), \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs had been collected, and it is not recorded whether any of their accuracies had been viewed. Apart from the two pilot repeats, no E3 result existed, nor any A100 result, and H2b had not been computed. When DEV-15 set the rule for choosing between H100 and A100 data (11 November), we had already computed interim H1, H2a and H5 results, and the same output held some E2-ctrl cell means. No further E3 result existed, no A100 replication result had been read, and H2b had not been computed. The rule depends only on which runs exist, not on their outcomes. DEV-17 moved the cutoff of that rule forward (14 November) with the same interim results known, and before any further E3 result or any A100 replication result had been viewed. DEV-16, 18 and 19 changed a figure legend, the figure presentation and the released code. DEV-16 followed the interim results, and DEV-18 and 19 followed the final ones.
 
-Two of the four pilot go/no-go criteria were not met (Table~\ref{tab:dev}).
+Two of the four pilot go/no-go criteria were not met (Table~\ref{tab:dev}). How one of these misses was resolved was not recorded, so readers cannot assess how it affected the study.
 None of the deviations changes $\delta$, the significance level, the Holm family or a verdict rule.
 
 \begin{table*}[t]
@@ -823,7 +790,7 @@ Prior endpoint comparisons favor per-channel decay in language models and Kimi L
 \subsection{Limitations}\label{sec:limitations}
 Our results do not establish:
 \begin{itemize}
-\item That per-channel gates are useless in real language models (Section~\ref{sec:threats}).
+\item That per-channel gates are useless in real language models (Section~\ref{sec:threats}). An optional small-scale language-model check was neither pre-registered nor run.
 \item That \Gmax\ gates can never learn long lags, given the fixed budget and a learning rate tuned
   only at $m=4$ (Section~\ref{sec:threats}, Fig.~\ref{fig:curves}).
 \item That head count alone caused the four-head advantage, since key/value width and parameter count also differ (Section~\ref{sec:model}).
@@ -837,17 +804,14 @@ Our results do not establish:
 
 \section{Conclusions and Future Work}\label{sec:conclusion}
 
-For this setting, with shared gate initialization and a fixed training budget, the study answers its research questions as follows. For RQ1 (O1), one gate per head was non-inferior to the finest granularity at a single timescale (H1 \HOneVerdict). For RQ2 (O2), the multi-timescale tests did not establish that more bands require more gates (H2a \HTwoaVerdict), and the between-sequence control remained inconclusive (H2b \HTwobVerdict). For RQ3 (O3), four heads scored higher at matched state size (H3b supported), but the comparison does not isolate head count because width and parameter count also differ (Section~\ref{sec:model}). For RQ4 (O4), ablating the longest-lived gates hurt long-lag recall (H5 \HFiveVerdict), while learned half-lives did not track the lag bands (H4, exploratory). The optional language-model check (O5) was not pursued. Overall, the results do not justify finer within-head decay for this synthetic setting, but they do not settle whether it helps when a task forces competing timescales or at language-model scale.
+For this setting, with shared gate initialization and a fixed training budget, the study answers its research questions as follows. For RQ1, one gate per head was non-inferior to the finest granularity at a single timescale (H1 \HOneVerdict). For RQ2, the multi-timescale tests did not establish that more bands require more gates (H2a \HTwoaVerdict), and the between-sequence control remained inconclusive (H2b \HTwobVerdict). For RQ3, four heads scored higher at matched state size (H3b supported), but the comparison does not isolate head count because width and parameter count also differ (Section~\ref{sec:model}). For RQ4, ablating the longest-lived gates hurt long-lag recall (H5 \HFiveVerdict), while learned half-lives did not track the lag bands (H4, exploratory). Overall, the results do not justify finer within-head decay for this synthetic setting, but they do not settle whether it helps when a task forces competing timescales or at language-model scale.
 
 \subsection{Future work}\label{sec:future}
 Future work should train longer and tune the learning rate per $G$, to see whether $G=\Gmax$
 catches up at the longest lags. Initializing gates at spread-out timescales, treated as a factor, would test the coordination
 reading, and a lag curriculum from short to long would test the stepping-stone reading. A task
 that varies the number of bands and their spacing separately, and an E3 with key/value width and parameter count matched, would isolate what about heads helps. A check at language-model scale
-remains open (O5).
-
-\subsection{Lessons learned}\label{sec:lessons}
-Several lessons follow from this project. First, a pilot should estimate seed variance, not only means, before an equivalence margin is fixed. Our margin was set from a pilot spread that the main grid exceeded, which left the H2b equivalence test underpowered. Second, a pilot should check every condition for both a ceiling and a floor. A staged pilot caught a ceiling before registration, since at the planned state size one gate was at ceiling on every band and the sweep could not have shown an effect. The main grid then showed a floor at $m=2$, where only \DiagMTwoBsevenLearned\ of \DiagMTwoN\ runs learned the long band, which left H2a with two informative levels of $m$. Third, width and parameter count should be matched before layouts are compared (Section~\ref{sec:model}). Finally, pre-registration was most useful when results were surprising. Fixed verdict rules and a logged list of changes kept confirmatory and post hoc results apart. When one gate outscored the finest setting at b7, the result was checked against configuration and data before it was interpreted, and later against the kernel's numerical range. A gap in that record, the missed go/no-go criterion, shows why it matters. Its resolution was not recorded, so readers cannot assess how that deviation affected the study.
+remains open. A future pilot should estimate seed variance, not only means, before an equivalence margin is fixed, and should check every condition for both a ceiling and a floor. Ours ran only at $m=4$ and did not reveal the floor at $m=2$ (Section~\ref{sec:h2a}).
 
 \onecolumn
 \appendix
