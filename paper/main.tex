@@ -538,7 +538,7 @@ bit-reproducible on the same GPU model.
 \toprule
 Tag & Change & Affects\\
 \midrule
-DEV-1 & Only a non-finite loss fails a run (one rerun). Runs still at chance after a quarter of the
+DEV-1 & Only a non-finite loss fails a run, which is then rerun once (never needed). Runs still at chance after a quarter of the
 budget are kept, not failed & failure rule\\
 \rowrule
 DEV-7 & MQAR anchor experiment (E0) deferred, because no generator for it was ever specified. The
@@ -597,7 +597,7 @@ the post hoc analyses carry no error control and are labeled wherever they appea
 \section{Results and Discussion}\label{sec:results}
 % =====================================================================================
 
-All runs finished, with one rerun after a non-finite loss (DEV-1, Table~\ref{tab:dev}). Of the \HolmN\ confirmatory tests in Table~\ref{tab:holm}, \HolmNPass\ pass. H1 and H5 are confirmed, H2a is not confirmed, H2b is inconclusive, and the layout-effect test for H3b is supported. Unless noted otherwise, differences are in accuracy points and are computed as $G=1$ minus $G=\Gmax$, and intervals are 95\,\%. Per-cell descriptive statistics are in Table~\ref{tab:desc} (appendix).
+All runs finished. Every recorded run is a first attempt with no non-finite loss, so the rerun rule (DEV-1, Table~\ref{tab:dev}) was never used. Of the \HolmN\ confirmatory tests in Table~\ref{tab:holm}, \HolmNPass\ pass. H1 and H5 are confirmed, H2a is not confirmed, H2b is inconclusive, and the layout-effect test for H3b is supported. Unless noted otherwise, differences are in accuracy points and are computed as $G=1$ minus $G=\Gmax$, and intervals are 95\,\%. Per-cell descriptive statistics are in Table~\ref{tab:desc} (appendix).
 
 \begin{table*}[t]
 \centering
