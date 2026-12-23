@@ -1,6 +1,6 @@
 """
-Post hoc diagnostics on the E1 and E2 runs, the data behind Figs. 8, 9 and A1 and the counts quoted with them
-Not pre-registered, so no tests or verdicts, and it needs the raw run data (results-data-v1.tar.gz)
+Post hoc diagnostics on the E1 and E2 runs, the data behind Figs. 7, A1 and A2 and the counts quoted with them
+Not pre-registered, so no tests or verdicts, and it needs the raw run data (results-data-v2.tar.gz)
 """
 import argparse
 import csv
@@ -74,7 +74,7 @@ def paper_png(fig, name):
     plt.close(fig)
 
 
-# Fig. A1 and Fig. 8
+# Fig. A1 and Fig. 7
 def paper_a1(curves):
     """Fig. A1, validation accuracy on b7 through training in E1, one panel per G and one line per seed"""
 
@@ -94,7 +94,7 @@ def paper_a1(curves):
 
 
 def paper_f8(rows):
-    """Fig. 8, b7 test accuracy against the share of long-lived second-layer gate groups in E1, one point per run"""
+    """Fig. 7, b7 test accuracy against the share of long-lived second-layer gate groups in E1, one point per run"""
 
     fig, ax = plt.subplots(figsize=(COL_W, 2.2))
     for G, mk in ((8, "s"), (32, "o")):
@@ -111,7 +111,7 @@ def paper_f8(rows):
 
 # item 1, E1 band b7
 def item1():
-    """One row per E1 b7 run in 1_e1_b7_runs.csv, plus Figs. A1 and 8"""
+    """One row per E1 b7 run in 1_e1_b7_runs.csv, plus Figs. A1 and 7"""
 
     rows, curves = [], {}
     for G in (1, 8, 32):
@@ -140,7 +140,7 @@ def item1():
     return rows
 
 
-# Fig. 9 data
+# Fig. A2 data
 def crossing_step(st, acc, level=LEARNED):
     """First eval step with validation accuracy above level, or None if it never gets there"""
 
@@ -197,7 +197,7 @@ def paper_f9(rows):
 
 
 def f9():
-    """Data of Fig. 9, the first eval step at which b5 and b7 pass 50 % validation accuracy, per E2 m = 4 run"""
+    """Data of Fig. A2, the first eval step at which b5 and b7 pass 50 % validation accuracy, per E2 m = 4 run"""
 
     rows = []
     for G in G_LEVELS:
@@ -218,7 +218,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     r1 = item1()
     f9_rows = f9()
-    # the counts the paper quotes with Figs. 8 and 9
+    # the counts the paper quotes with Figs. 7 and A2
     for G in (1, 8, 32):
         sub = [r for r in r1 if r["G"] == G]
         print(f"E1 b7 G={G}: test b7 >= 0.5 in {sum(r['test_b7'] >= 0.5 for r in sub)}/8; "

@@ -18,18 +18,18 @@
 
 Kimi Delta Attention (KDA) stores a matrix memory that fades at a learned rate, with one fade rate ("decay gate") per key channel. Gated DeltaNet uses one per head. We treat **G, the number of independent decay gates per head**, as a dial between the two (G = 1, 2, 4, 8, 16, 32 at a key width of 32), and ask whether finer gates help because a sequence needs several memory timescales at once, or only because they add capacity.
 
-The models are small (2 layers, about 0.65 M parameters), trained from scratch on a synthetic recall task where key–value pairs must be remembered over lags of 16 to 1,024 tokens. The hypotheses, outcomes, margins and analysis code were fixed in a [pre-registration](prereg-v1.md) before the main runs. The final analysis covers 479 runs.
+The models are small (2 layers, about 0.65 M parameters), trained from scratch on a synthetic recall task where key–value pairs must be remembered over lags of 16 to 1,024 tokens. The hypotheses, outcomes, margins and analysis code were fixed in a [pre-registration](prereg-v1.md) before the main runs. The data cover 479 runs: 336 registered, 104 A100 reruns and 39 pilot runs.
 
 ## Results
 
-Finer gates did not help in this setting.
+In this synthetic setting, we found no clear benefit from decay finer than one gate per head.
 
-- **H1 is confirmed:** With one lag band, one gate per head was at least as good as 32, and much better on the longest band (94.1 % vs 46.5 % accuracy)
+- **H1 is confirmed:** With one lag band, one gate per head was non-inferior to 32 (margin 4.25 points). On the longest band it scored 94.1 % against 46.5 %, though some of the 32-gate runs were still improving when training ended
 - **H2a is not confirmed:** More lag bands per sequence did not make finer gates more useful (interaction near zero, p = 0.97)
-- **H2b is not confirmed:** With one band per sequence, G = 1 and G = 32 differed by about 1 point, but equivalence could not be shown: seed-to-seed variation was much larger than the pilot suggested, so the test was underpowered ([DEVIATIONS.md](DEVIATIONS.md), observation c)
-- **H3b is supported:** At the same number of decay rates per layer, four heads beat one head by 7 to 15 points. The four-head models also have twice the key and value width, so this shows that layout matters, not that head count alone does
-- **H5 is confirmed:** Switching off the 20 % longest-lived gate groups cost 43 points on the longest band, against 30 for a random 20 % and 20 for the shortest-lived: the long-lived gates carry the long-range memory
-- **H4 is exploratory:** Do learned half-lives cluster at the lag bands?
+- **H2b is not confirmed (inconclusive):** With one band per sequence, G = 1 and G = 32 differed by about 1 point, but equivalence could not be shown: seed-to-seed variation was much larger than the pilot suggested, so the test was underpowered ([DEVIATIONS.md](DEVIATIONS.md), observation c)
+- **H3b is supported:** At the same number of decay rates per layer, four heads beat one head by 7 to 15 points. The four-head models also have twice the key and value width and about 4 % more parameters, so this shows that layout matters, not that head count alone does
+- **H5 is confirmed:** In the ablated runs (G = 16 and 32, with 4 and 8 lag bands), switching off the 20 % longest-lived gate groups cost 43 points on the longest band, against 30 for a random 20 % and 20 for the shortest-lived
+- **H4 is exploratory:** The learned half-lives generally did not line up with the lag bands
 
 All numbers are in [`results/final/`](results/final/); the verdicts are in [`results/final/analysis/tables/verdicts.csv`](results/final/analysis/tables/verdicts.csv).
 
@@ -54,7 +54,7 @@ scripts/          building, running and collecting the runs
   sync_results.sh, check_env.py                    SLURM jobs on the Alliance clusters
   collect.py, run_ablation.py                 run records -> CSV (the H5 ablation)
   dev15_cutoff.py                             primary/replication cutoff record (DEV-15)
-  make_test_set_hashes.py                     thepinned hashes
+  make_test_set_hashes.py                     the pinned hashes
 analysis/
   reproduce.py      one command that rebuilds the reported outputs
   stats.R           every test and verdict (frozen (prereg.md §10))
@@ -62,7 +62,9 @@ analysis/
   paper.mplstyle    the figure style; the text is Inter Regular, bundled in fonts/
   exploratory/      post hoc scripts (not pre-registered)
 tests/            pytest suite + fixtures/ pins test-set hashes
+paper/            LaTeX source of the paper
 results/          see below
+results-data-v2.tar.gz  the raw run records, see below
 prereg-v1.md      the pre-registration as registered (2026-11-01), an exact copy
 prereg.md         a reworded copy of it, easier to read, not the registered text
 DEVIATIONS.md     every change from the registered design, with reasons
@@ -74,13 +76,13 @@ DEVIATIONS.md     every change from the registered design, with reasons
 |---|---|
 | `final/runs.csv`, `final/ablation.csv` | The data, one row per run × lag band, and the H5 ablation. |
 | `final/analysis/` | Statistics (`results.json`, `h4_gmm.json`), `tables/` and the five result figures. |
-| `final/exploratory/` | Post hoc data behind Figs. 8, 9 and A1, and the kernel-range check. |
+| `final/exploratory/` | Post hoc: data behind Figs. 7, A1 and A2, the seed-level checks of H3 and H5, the check without the pilot repeats, the kernel-range check, and the outputs removed by DEV-19 (`dev19_dropped_*`). |
 | `gates/` | Learned gate summary of every run, by cluster, `fir/` and `nibi/` (H100), `narval/` (A100). |
 | `manifest*.csv` | The registered grid (main 312 runs, uncued 24), the A100 grid (104) and two resubmission lists. |
 | `dev15_cutoff.json`, `dev15_listing_*.txt` | Which runs existed at the cutoff that chose primary vs replication data (DEV-15). |
 | `pilot/` | The pre-registered pilot record (its rows are also in `final/runs.csv`). |
 
-Figs. 1, 2 and 9 were drawn on design software, Fig. 9 from `final/exploratory/f9_m4_b5_b7_steps.csv`. Model checkpoints are not included due to size.
+Figure numbers follow the paper. Figs. 1 and 2 were drawn in design software. Model checkpoints and the token-wise gate samples (DEV-3) are not included because of their size; no reported result needs the samples.
 
 ## Reproduce the analysis
 
@@ -107,10 +109,13 @@ With R 4.3.2 and lme4 2.0.1 (the versions recorded in `results.json`) and matplo
 To read the outputs: find a hypothesis in `tables/verdicts.csv`, then its tests in `tables/tests.csv`; the verdict rules are in [prereg.md](prereg.md) §2.
 
 Not covered by `reproduce.py`:
+- **Seed-level and pilot-repeat checks** (post hoc): `Rscript analysis/exploratory/<name>.R` for `h3_seed_clustered`, `h5_seed_clustered` and `pilot_repeat_sensitivity`. They rewrite their CSVs in `results/final/exploratory/` and the matching `paper/numbers_*.tex`.
+- **Outputs removed by DEV-19** (`dev19_dropped_*`): copied from the earlier analysis output; the current `stats.R` does not make them.
+- **`paper/numbers.tex`**: generated from `results/final/` by a script that is not in this repository.
 - **Kernel-range check**: needs the model checkpoints. `python analysis/exploratory/kernel_range_check.py --ckpt-dir <folder>`
 - **Method schematics** (Figs. 1–2): drawn by hand.
 
-**Tests:** `pytest -q` (CPU, under a minute). The GPU kernel tests skip without CUDA.
+**Tests:** `pytest -q` (CPU, about a minute). The GPU kernel tests skip without CUDA. Last run with torch 2.15.0; if a newer torch fails to import, install that version.
 
 ## Retrain the models
 
@@ -145,14 +150,14 @@ The main grid ran on Fir (H100). The 52 E3 and E2-ctrl runs were also run on Nar
 
 ## Raw run data
 
-`results/final/runs.csv` holds everything the analysis reads. The underlying per-run records (config, code version, validation curve, per-band accuracy) are in **`results-data-v1.tar.gz`** (8.1 MB), included with the submission. Put it and `results-data-v1.tar.gz.sha256` in the repository root, then:
+`results/final/runs.csv` holds everything the analysis reads. The underlying per-run records (config, code version, validation curve, per-band accuracy) are in **`results-data-v2.tar.gz`** (7.4 MB, 124 MB unpacked) in the repository root. To unpack them:
 
 ```
-shasum -a 256 -c results-data-v1.tar.gz.sha256
-tar -xzf results-data-v1.tar.gz
+shasum -a 256 -c results-data-v2.tar.gz.sha256
+tar -xzf results-data-v2.tar.gz
 ```
 
-This fills `results/runs/` (479 run records) and `results/gates/`.
+This fills `results/runs/` (479 run records). The records are as written by the training runs, except that the cluster folder in their file paths was replaced with `$SCRATCH/kda/`. `scripts/collect.py` rebuilds `results/final/runs.csv` from them exactly (step 5 above).
 
 ## Pre-registration and deviations
 

@@ -9,22 +9,19 @@ __pycache__/
 # local
 notes/
 scratch/
+review/
 .DS_Store
 
 # checkpoints, kept on the cluster in $SCRATCH
 checkpoints/
 slurm-*.out
 
-# the per-run records and token-wise gate samples, handed in as results-data-v1.tar.gz
+# the per-run records, unpacked from results-data-v2.tar.gz, and the token-wise gate samples (not released, DEV-3)
 results/runs/
 results/gates_samples/
 
 # per-cluster ablation CSVs, merged into results/final/ablation.csv
 results/ablation/
-
-# the raw run data package, handed in next to the repo
-results-data-*.tar.gz
-results-data-*.tar.gz.sha256
 
 # default output folder of analysis/reproduce.py
 analysis/out/
