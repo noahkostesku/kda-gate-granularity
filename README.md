@@ -18,7 +18,7 @@
 
 Kimi Delta Attention (KDA) stores a matrix memory that fades at a learned rate, with one fade rate ("decay gate") per key channel. Gated DeltaNet uses one per head. We treat **G, the number of independent decay gates per head**, as a dial between the two (G = 1, 2, 4, 8, 16, 32 at a key width of 32), and ask whether finer gates help because a sequence needs several memory timescales at once, or only because they add capacity.
 
-The models are small (2 layers, about 0.65 M parameters), trained from scratch on a synthetic recall task where key–value pairs must be remembered over lags of 16 to 1,024 tokens. The hypotheses, outcomes, margins and analysis code were fixed in a [pre-registration](prereg.md) before the main runs. The final analysis covers 479 runs.
+The models are small (2 layers, about 0.65 M parameters), trained from scratch on a synthetic recall task where key–value pairs must be remembered over lags of 16 to 1,024 tokens. The hypotheses, outcomes, margins and analysis code were fixed in a [pre-registration](prereg-v1.md) before the main runs. The final analysis covers 479 runs.
 
 ## Results
 
@@ -63,7 +63,8 @@ analysis/
   exploratory/      post hoc scripts (not pre-registered)
 tests/            pytest suite + fixtures/ pins test-set hashes
 results/          see below
-prereg.md         the pre-registration (2026-11-01)
+prereg-v1.md      the pre-registration as registered (2026-11-01), an exact copy
+prereg.md         a reworded copy of it, easier to read, not the registered text
 DEVIATIONS.md     every change from the registered design, with reasons
 ```
 
@@ -155,9 +156,10 @@ This fills `results/runs/` (479 run records) and `results/gates/`.
 
 ## Pre-registration and deviations
 
-- **[prereg.md](prereg.md)** (2026-11-01): hypotheses H1–H5, outcomes, design, the equivalence margin δ = 4.25 points, verdict rules and the pilot record, fixed before any main-grid run, with the analysis code frozen alongside (§10).
-- **[DEVIATIONS.md](DEVIATIONS.md)**: every change after that, DEV-1 to DEV-18 (the tags also appear in code comments), and observations from an independent audit of the final analysis.
-- The scripts in `analysis/exploratory/` were written after results had been seen; they have no tests or verdicts and are reported as exploratory.
+- **[prereg-v1.md](prereg-v1.md)** (2026-11-01): the registered text, copied exactly from tag `prereg-v1`. It fixes hypotheses H1–H5, outcomes, design, the equivalence margin δ = 4.25 points, verdict rules and the pilot record, fixed before any main-grid run, with the analysis code frozen alongside (§10).
+- **[prereg.md](prereg.md)**: a reworded copy. Its header lists where it differs from the registered text, which counts.
+- **[DEVIATIONS.md](DEVIATIONS.md)**: every change after that, DEV-1 to DEV-19 (the tags also appear in code comments), and observations from an independent audit of the final analysis.
+- The scripts in `analysis/exploratory/` were written after results had been seen; they are reported as exploratory or post hoc and change no registered verdict.
 
 ## Authors and license
 

@@ -1,6 +1,24 @@
-# Tag: prereg-v1: Pre-registration: decay-gate granularity in Kimi Delta Attention
+# Pre-registration, reworded copy: decay-gate granularity in Kimi Delta Attention
 
-Done on: 2026-11-01
+> **This is not the registered text.** It is a copy that was reworded after registration to make it easier to read.
+> The registered text is [prereg-v1.md](prereg-v1.md), an exact copy of the file at tag `prereg-v1` (2026-11-01,
+> git blob `cab345d3e0dedebd5edea9240096441d578c76ca`). Where the two differ, `prereg-v1.md` counts.
+>
+> The hypotheses, tests, verdict rules, δ, α, Holm family, run grid, training settings and test-set hashes are the
+> same in both. These differences affect the meaning:
+>
+> - **Go/no-go rule (§7).** Registered: "If 1–3 fail, the idea changes". Here: "If any of criteria 1–3 fail, the
+>   research direction is reconsidered".
+> - **Left out here:** that parameter counts are "not matched" (§5); that a rerun gets the suffix `_a2` and both
+>   records are kept; that all 39 pilot runs were done before the tag (§7); the G = 1 per-band results of pilot
+>   stage 1b; that the original design used G up to 64; and some model-fitting settings.
+> - **Added here:** the remark in pilot stage 1c that G = 32 converged substantially earlier on b7. It describes one
+>   seed at learning rate 1e-3 and does not hold across the pilot.
+> - **Errors here:** G is called "group sizes", and pilot stage 1b lists the d_k and G values in the wrong order.
+> - **§10 and §11.** The file hashes and the empty table for later changes were replaced by a pointer to
+>   [DEVIATIONS.md](DEVIATIONS.md).
+
+Registered on: 2026-11-01
 
 This document fixes the hypotheses, outcomes, design, margins and analysis code before any
 main-grid run (E1, E2, E2-ctrl, E3, uncued) starts. Every reported result can be checked against
