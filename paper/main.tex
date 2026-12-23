@@ -1,0 +1,903 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{stfloats}
+\usepackage{colortbl}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{7pt plus 2pt minus 2pt}
+\raggedbottom
+
+% ---------------------------------------------------------------- conventions
+% Every number in the text is a macro from numbers.tex (analysis/paper_numbers.py). Never type one.
+% Typed by hand: labels only (G=1, m=4, b7, E2, H3, O1, DEV-14, H100) and the 95 % / 90 % levels.
+% Red [TBD]: not available yet.
+\newcommand{\TBD}{\textcolor{red}{\textnormal{[TBD]}}}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\Gs}{G^{\ast}}
+\newcommand{\Heff}{H_{\mathrm{eff}}}
+\newcommand{\pts}{\ifmmode\,\text{points}\else\,points\xspace\fi}
+\newcommand{\posthoc}{\textit{(Post hoc.)}\ }
+\newcommand{\ci}[2]{[#1,\,#2]}
+\newcommand{\dcell}[3]{#1\,(#2)\ \,#3/\NSeeds}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\input{numbers.tex}
+\providecommand{\ETwoMEightPairSD}{23.5}
+\providecommand{\ETwoMEightSDRatio}{7}
+
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\title{A Pre-Registered Study of Decay-Gate Granularity in Delta-Rule Linear Attention}
+
+\author{
+\IEEEauthorblockN{Noah Kostesku}
+\IEEEauthorblockA{
+Department of Computer Science\\
+Western University\\
+London, ON, Canada\\
+\mbox{nkostes@uwo.ca}
+}
+\and
+\IEEEauthorblockN{Ethan Bobrik}
+\IEEEauthorblockA{
+Department of Computer Science\\
+Western University\\
+London, ON, Canada\\
+\mbox{ebobrik@uwo.ca}
+}
+\and
+\IEEEauthorblockN{Tony Wang}
+\IEEEauthorblockA{
+Department of Computer Science\\
+Western University\\
+London, ON, Canada\\
+\mbox{twang849@uwo.ca}
+}
+\linebreakand
+\IEEEauthorblockN{Happy Zhou}
+\IEEEauthorblockA{
+Department of Computer Science\\
+Western University\\
+London, ON, Canada\\
+\mbox{jzhou744@uwo.ca}
+}
+}
+
+\maketitle
+
+\begin{abstract}
+Linear-attention models use fixed-size state and must forget, but the appropriate granularity of decay is unclear. Direct architecture comparisons focus on per-head and per-key-channel gates, leaving timescale coverage confounded with added capacity. We swept intermediate gate granularities at fixed state size in small models trained from scratch on synthetic associative recall. The design varied the number of lag bands within a sequence, included a between-sequence control, compared four heads with within-head gates at matched state size, and ablated the longest-lived gates. Hypotheses, an equivalence margin, and Holm-corrected tests were pre-registered. To our knowledge, this is the first controlled sweep of intermediate decay granularity in delta-rule linear attention. At one timescale, one gate per head was non-inferior to one gate per key channel and scored \HOneBSevenEstAbs\ accuracy points higher at the longest lag under the fixed training budget and shared gate initialization. The multi-timescale tests were underpowered or inconclusive, so they did not establish that more bands require more gates. Four heads scored higher than finer gates in one head at matched state size, but those models also differed in key/value width and parameter count. Removing the longest-lived gates hurt long-lag recall more than removing random or short-lived gates. Within this synthetic setting, the results give no reason to use finer than one decay per head. Future work should train longer, tune learning rates by granularity, vary gate initialization, and match head width and parameter count. A methodological lesson is to estimate seed variance before setting an equivalence margin.
+\end{abstract}
+
+\begin{IEEEkeywords}
+linear attention, delta rule, gated decay, gate granularity, associative recall, pre-registration, equivalence testing
+\end{IEEEkeywords}
+
+
+\section{Introduction}\label{sec:intro}
+
+Linear-attention models replace softmax attention's growing key--value cache with a fixed-size matrix memory updated once per token. That memory must forget. In delta-rule models, the write step corrects the stored association for the current key, while a learned, data-dependent decay shrinks the whole state at every step. How finely to apply that decay remains an open design choice. Gated DeltaNet uses one decay per head per token~\cite{yang2025gdn}, while Kimi Delta Attention (KDA) uses one per key channel and is now used at scale in Kimi Linear~\cite{kimi2025linear}. Mamba-2, on which Gated DeltaNet builds, also uses a scalar decay per head, chosen for efficiency~\cite{dao2024mamba2}. Earlier architectures differ in the same way (Section~\ref{sec:related}).
+
+Finer decay could help because separate channels can forget at different rates and hold several timescales at once, or simply because more gates add capacity in how the state forgets. The published comparisons summarized in Section~\ref{sec:related} and Table~\ref{tab:related} compare only per-head and per-channel decay, or vary the granularity of something other than decay. We are not aware of a controlled sweep across intermediate settings or a comparison that separates simultaneous-timescale coverage from added capacity.
+
+We therefore examine the settings between those endpoints in a controlled, pre-registered empirical study of an established design choice, not a new architecture. The design separates timescale coverage from added capacity. The dial $G$ is the number of independent decay gates per head and $d_k$ is the number of key channels per head. Each gate is shared by $d_k/G$ adjacent channels of the head's $d_k$-dimensional key, which together form a gate group, so $G=1$ ties every channel to one decay and $G=d_k$ is full KDA. Apart from the width of the gate projection, nothing else in the architecture changes with $G$. A simple heuristic argument (Section~\ref{sec:theory}), stated before the main experiments, predicts that the number of gates needed grows with the number of simultaneous timescales~$m$. We ask four research questions. (RQ1) Does recall at a single timescale need more than one gate? (RQ2) Does the granularity needed grow with the number of simultaneous timescales, and only when they occur within one sequence? (RQ3) Can extra heads substitute for within-head gates at equal state size? (RQ4) Do the learned half-lives match the timescales in the task, and are the slowest gates necessary for long-lag recall? Section~\ref{sec:objectives} turns these questions into objectives and hypotheses.
+
+In brief, finer gates within one head did not improve single-timescale recall. The multi-timescale tests were inconclusive, because they were underpowered and the task did not force the model to clear old associations (Section~\ref{sec:h2a}). The four-head layout scored higher at matched state size, although it also differed in key/value width and parameter count (Section~\ref{sec:h3}). Ablating the longest-lived gates hurt long-lag recall most. For practice, in this implementation, with shared gate initialization and a fixed training budget, the results offer no reason to go finer than one decay per head, and they motivate testing more carefully matched head layouts. For theory, they give no evidence that added gate capacity alone helps, and they leave the timescale-coverage account unresolved. These findings are limited to a small synthetic setting and do not establish how the trade-off behaves in language models (Section~\ref{sec:limitations}).
+
+Our contributions are:
+\begin{itemize}
+\item A single-code-path gate dial over $G \in \{\GlevelsEtwo\}$ at a fixed state size, with identical gate initialization at every $G$.
+\item A multi-timescale recall task with a fixed total load, and a between-sequence control that separates several timescales within one sequence from several across the dataset.
+\item A pre-registered analysis with fixed verdict rules, with material changes logged (Table~\ref{tab:dev}).
+\item Measurements across intermediate decay granularities in delta-rule linear attention.
+\item A comparison of heads against within-head gates at equal state size, and an ablation test of whether the longest-lived learned gates carry long-lag recall.
+\end{itemize}
+
+The rest of the report is organized as follows. Section~\ref{sec:background} reviews the delta rule, decay as shrinkage, and prior work on decay granularity, and states the research gap. Section~\ref{sec:methods} gives the research objectives and methodology. Section~\ref{sec:results} reports the confirmatory, exploratory, and post hoc results, then
+discusses them and their limitations. Section~\ref{sec:conclusion} gives conclusions, future work, and lessons learned. The appendix holds per-cell descriptive statistics, training curves and the stepping-stone diagnostic.
+
+
+\section{Background and Related Work}\label{sec:background}
+
+\subsection{The delta rule as online least squares}
+Linear attention replaces the softmax with a kernel feature map and rewrites attention as a recurrence over a matrix state $S_t\in\mathbb{R}^{d_k\times d_v}$, $S_t = S_{t-1} + k_t v_t^{\top}$, read out as $o_t = S_t^{\top} q_t$~\cite{katharopoulos2020rnn}, where we absorb the feature map into $q_t$ and $k_t$ and omit the normalizer, as is common in recent work. In this view, $S$ is a fast-weight memory written one key--value pair at a time~\cite{schlag2021fwp}. Purely additive writes cannot overwrite old associations, since writing a key twice stores the sum of its values. The delta rule fixes this. Take the online regression loss $\mathcal{L}_t(S) = \tfrac12 \lVert S^{\top} k_t - v_t \rVert^2$, whose gradient is $k_t\,(S^{\top}k_t - v_t)^{\top}$. One gradient step with step size $\beta_t$ from $S_{t-1}$ gives
+\begin{equation}\label{eq:delta}
+  S_t = (I - \beta_t k_t k_t^{\top})\,S_{t-1} + \beta_t k_t v_t^{\top},
+\end{equation}
+the delta rule~\cite{schlag2021fwp,yang2024deltanet}, that is, least-mean-squares on a stream of key--value pairs, with the sequence as the training set. Wang et al.\ extend this view into a general framework of sequence models as test-time regressors~\cite{wang2025ttr}. Related online-learning views include Longhorn~\cite{liu2025longhorn}, test-time training (TTT)~\cite{sun2024ttt} and Titans~\cite{behrouz2025titans}, and in-context learning in linear-attention transformers has been linked to gradient descent~\cite{vonoswald2023icl}.
+
+\subsection{Decay as weight shrinkage}
+On its own, the delta rule forgets only along the current key, so directions orthogonal to $k_t$ are never shrunk. Gated DeltaNet adds a data-dependent decay $\alpha_t\in(0,1)$, which~\cite{yang2025gdn} interprets as adaptive weight decay in the stochastic gradient descent (SGD) update. KDA replaces the scalar with one decay per key channel~\cite{kimi2025linear}:
+\begin{equation}\label{eq:kda}
+  S_t = (I - \beta_t k_t k_t^{\top})\,\mathrm{Diag}(\alpha_t)\,S_{t-1} + \beta_t k_t v_t^{\top}.
+\end{equation}
+The Kimi Linear report reads the gate as weight decay on the fast weights, analogous to data-dependent $L_2$ regularization~\cite{kimi2025linear}. To see why, take one gradient step of size $\eta$ on $R(S)=\tfrac12\sum_j \lambda_j\lVert S_{j,:}\rVert^2$, under which row $j$ becomes $(1-\eta\lambda_j)S_{j,:}$. A per-channel decay $\alpha_{t,j}=1-\eta\lambda_{t,j}$ is therefore a shrinkage step with its own penalty on each row of $S$, and~\eqref{eq:kda} alternates a shrinkage step with a least-squares step. Equivalently, unrolling the recurrence discounts each stored pair by the product of the decays since it was written, an exponential forgetting factor as in recursive least squares with forgetting. Li et al.\ show that gating acts as this kind of data-dependent weighting of past tokens~\cite{li2025gating}.
+
+In this reading, $G$ is the granularity of the regularizer, where $G=1$ is one shared $\lambda$, as in ridge regression, and $G=d_k$ gives each coordinate its own, as in generalized ridge. More gates are more free shrinkage parameters, that is, more capacity in how the state forgets, with almost no change in model parameters (Section~\ref{sec:model}). How fine this regularizer should be is the question that existing architectures answer differently.
+
+\subsection{Related work: how fine-grained should decay be?}\label{sec:related}
+Existing architectures implement decay at different granularities and through different mechanisms.
+At the coarse end, RetNet fixes a data-independent decay per head and spreads the rates across
+heads to cover several timescales~\cite{sun2023retnet}, so its coverage runs across heads
+rather than within one. At the fine end, gated linear attention (GLA) learns a data-dependent decay per key dimension
+without the delta rule~\cite{yang2024gla}, RWKV-6 and HGRN2 gate per channel in the same
+spirit~\cite{peng2024eagle,qin2024hgrn2}, and Mamba's selective state space decays per channel and
+state dimension~\cite{gu2023mamba}. Mamba-2 moves back to a scalar decay per head for training efficiency~\cite{dao2024mamba2}. The delta-rule endpoints we study sit at these two ends, with Gated DeltaNet decaying per head and KDA per channel. KDA also collapses to scalar forgetting when its gate is tied~\cite{linattn2026routing}. The scalar-decay designs~\cite{yang2025gdn,dao2024mamba2} argue for their choice, but to our knowledge they do not directly measure what the scalar gives up.
+
+\begin{table*}[!t]
+\centering
+\caption{Prior comparisons of decay or gate granularity.}\label{tab:related}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}% vertically centre the X column
+\newcolumntype{M}[1]{>{\raggedright\arraybackslash}m{#1}}% vertically centred fixed columns
+\newcommand{\rowrule}{\midrule[0.2pt]}% thin separator between rows
+\begin{tabularx}{\textwidth}{@{}M{0.113\textwidth}M{0.295\textwidth}M{0.15\textwidth}M{0.13\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Work & What was compared & Granularity levels & Setting & Left open\\
+\midrule
+Kimi Linear~\cite{kimi2025linear} & KDA vs Gated DeltaNet vs Mamba-2; component ablations & per
+head vs per channel & synthetic recall, language model & intermediate granularity; whether the
+gain is timescale coverage or capacity\\
+\rowrule
+Gated DeltaNet-2~\cite{hatamizadeh2026gdn2} & channel-wise erase/write gates vs their
+channel-averaged versions, parameters fixed & scalar vs channel, for $\beta$ & language model,
+retrieval & decay granularity; intermediate levels\\
+\rowrule
+GLA~\cite{yang2024gla} & data-dependent scalar vs per-channel gate (ablation) & scalar vs channel &
+language model, no delta rule & delta-rule models; intermediate levels\\
+\rowrule
+Qin et al.~\cite{qin2025decay} & decay granularity, parameterization and range & scalar vs
+vector & language-model pretraining & intermediate levels; which task property makes vector decay
+help\\
+\rowrule
+Factorial study~\cite{factorial_decay} & decay granularity $\times$ delta rule & scalar vs channel &
+small language models & intermediate levels; mechanism\\
+\rowrule
+Head-in-Head~\cite{mei2026hih} & a head's state partitioned into blocks, with a learned mask on
+their interactions, vs the unpartitioned baselines & baseline vs two block counts per head
+(interacting blocks) & synthetic benchmarks, language model & decay granularity; independently
+decaying groups\\
+\rowrule
+Mahto et al.~\cite{mahto2021multiscale} & assigned forget-gate timescales, tested by ablation & per
+unit (LSTM) & LSTM language model & linear attention; learned timescales\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Table~\ref{tab:related} summarizes the studies that compare decay or gate granularity directly, and what each leaves open. Three of them (Gated DeltaNet-2, Qin et al., and the factorial study) also shaped our design.
+
+Gated DeltaNet-2 ablates its channel-wise erase and write gates by averaging each over channels
+and broadcasting the scalar back~\cite{hatamizadeh2026gdn2}. This is a precedent for broadcasting a scalar across channels, as in our design, but it changes the write strength $\beta$, not the decay. Qin et al.\ find that vector decay outperforms scalar decay in language models under the same parameterization, and that the range of decay values matters more than whether they are data-dependent~\cite{qin2025decay}. Decay range is therefore a confound in granularity comparisons, so we hold the initial decay fixed across $G$ and log the learned decays.
+
+A factorial study of data-independent decay at 18M parameters reports that decay granularity interacts with the delta rule. Channel-wise decay hurt without the delta rule and helped with it~\cite{factorial_decay}. All our models therefore use the delta rule. Because the delta rule can also clear a pair by overwriting it when its key recurs, our task writes each key only once before its query, so forgetting before a query must come from decay (Section~\ref{sec:task}).
+
+Outside linear attention, Mahto et al.\ assign long short-term memory (LSTM) forget-gate timescales and test them by ablation~\cite{mahto2021multiscale}. This provides an ablation precedent for H5, but in LSTMs, where the timescales are assigned rather than learned. Our task follows the multi-query associative recall (MQAR) task of Zoology~\cite{arora2024zoology}.
+
+\subsection{Research gap}\label{sec:gap}
+Prior work leaves the accuracy-versus-granularity curve unclear. The studies summarized above either compare endpoint settings, vary the granularity of a different quantity ($\beta$ in Gated DeltaNet-2 or interacting blocks in Head-in-Head), or study a different model class (LSTMs). Their tasks also do not control how many timescales one sequence must hold. Language-model losses mix many timescales, while recall tasks such as MQAR draw query distances from a single distribution rather than from bands set by design. As a result, these studies do not isolate whether finer decay helps because a sequence needs several timescales at once or because more gates add capacity. To our knowledge, none compares more heads with more gates per head at equal state size or intervenes on learned long-lived gates to test their role in long-lag recall.
+
+% =====================================================================================
+\section{Methods}\label{sec:methods}
+% =====================================================================================
+
+\subsection{Research objectives and hypotheses}\label{sec:objectives}
+Each research question of Section~\ref{sec:intro} becomes one objective, so objectives O1--O4 answer RQ1--RQ4 and address the gaps identified in Section~\ref{sec:gap}. A fifth objective, O5, a small-scale language-model check, was optional and was not pursued. Table~\ref{tab:objectives} lists the objectives with their significance for research and practice and maps each to its pre-registered hypotheses, and Table~\ref{tab:hyp} gives those hypotheses with their tests and verdict rules. H1 concerns recall at a single timescale, H2a and H2b the number of simultaneous timescales, H3 heads against within-head gates, and H5 and H4 the learned half-lives (H4 is exploratory and listed last). Table~\ref{tab:grid} lists the experiments that feed each hypothesis, and Section~\ref{sec:design} defines the outcomes and the equivalence margin $\delta$.
+
+\begin{table*}[t]
+\centering
+\caption{Research objectives, their significance for research and practice, and the hypotheses
+that address them.}\label{tab:objectives}
+\footnotesize
+\renewcommand{\tabularxcolumn}[1]{m{#1}}% vertically centre the X column
+\newcolumntype{M}[1]{>{\raggedright\arraybackslash}m{#1}}% vertically centred fixed columns
+\newcommand{\rowrule}{\midrule[0.2pt]}% thin separator between rows
+\begin{tabularx}{\textwidth}{@{}lM{0.31\textwidth}>{\raggedright\arraybackslash}XM{0.115\textwidth}@{}}
+\toprule
+ID & Objective & Why it matters (research / practice) & Hypotheses\\
+\midrule
+O1 & Measure recall vs $G$ on single-timescale recall & Tests whether gains come from capacity or
+timescale coverage / tells designers whether per-channel decay is wasted on simple recall & H1\\
+\rowrule
+O2 & Test whether the smallest sufficient granularity $\Gs$ grows with the number of simultaneous
+timescales $m$ & Core mechanistic claim / could inform a rule for choosing gate granularity &
+$\Gs(m)$, H2a, H2b\\
+\rowrule
+O3 & Separate within-head granularity from head count at equal state size & Bears on why
+scalar-decay models (Mamba-2, Gated DeltaNet) stay competitive / informs the heads-vs-channels
+trade-off & H3\\
+\rowrule
+O4 & Characterize learned half-lives and test whether slow gate groups are causally necessary & Moves
+from correlation to mechanism, comparing learned half-lives with the lag bands and then removing the
+slowest gates / shows which gates a model can afford to lose & H5, H4 (exploratory)\\
+\rowrule
+O5 & Check the direction of effects in small-scale language modeling & External validity /
+positions the results against Qin et al.~\cite{qin2025decay} & none (optional, not pursued)\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Pre-registered hypotheses, tests and verdict rules.}\label{tab:hyp}
+\footnotesize
+\renewcommand{\tabularxcolumn}[1]{m{#1}}% vertically centre the X columns
+\newcommand{\rowrule}{\midrule[0.2pt]}% thin separator between rows
+\begin{tabularx}{\textwidth}{@{}lLLL@{}}
+\toprule
+ID & Hypothesis & Test & Verdict rule\\
+\midrule
+H1 & With a single lag band, $G=1$ is non-inferior to $G_{\max}$:
+$\mathrm{acc}(G{=}1)-\mathrm{acc}(G_{\max})>-\delta$ & One-sided paired $t$-test against $-\delta$
+in each of bands b0 and b7 (E1) and b3 (E2, $m=1$) & A band passes if its Holm $p<\alpha$ and the 95\,\%
+interval lies above $-\delta$. Confirmed if all three pass, partial if two\\
+\rowrule
+$\Gs(m)$ & Definition: the smallest $G<G_{\max}$ whose paired 95\,\% interval for
+$\mathrm{acc}(G)-\mathrm{acc}(G_{\max})$ lies above $-\delta$; otherwise $G_{\max}$ & Per $m$ in E2,
+uncertainty by seed bootstrap & Feeds H2a, outside the Holm family\\
+\rowrule
+H2a & The granularity needed, $\Gs(m)$, grows with $m$ & Binomial mixed model
+$\texttt{success}\sim\log_2 G\times\log_2 m+(1\,|\,\texttt{seed})$, likelihood-ratio test of the interaction, with the same model on logit accuracy as a secondary test & Confirmed if the interaction has Holm $p<\alpha$, is positive and its interval
+excludes zero, and the bootstrap-median $\Gs(m)$ is non-decreasing with $\Gs(8)>\Gs(1)$\\
+\rowrule
+H2b & With one band per sequence (between-sequence control), $G=1$ is equivalent to $G_{\max}$ &
+TOST at $\pm\delta$ on $\mathrm{acc}(G{=}1)-\mathrm{acc}(G_{\max})$ in E2-ctrl & Confirmed if the Holm-adjusted
+TOST $p<\alpha$\\
+\rowrule
+H3 & H3a: at equal state size and equal $H\cdot G$, four heads are equivalent to one. H3b: the
+layout matters & TOST at $\pm\delta$ on $\mathrm{acc}(H{=}\HEthree)-\mathrm{acc}(H{=}\HHeadline)$ at
+each matched $H\cdot G$, combined by intersection--union and entered in the Holm family as one test;
+likelihood-ratio test for adding $H$ to a linear mixed model of logit accuracy (outside Holm) & H3b if
+the likelihood-ratio $p<\alpha$, otherwise H3a if all three TOSTs (one per matched $H\cdot G$, pooled
+over $m\in\{4,8\}$) pass; otherwise inconclusive\\
+\rowrule
+H5 & Ablating the \AblationPct\,\% longest-lived gate groups lowers accuracy on the longest band
+more than ablating a random or the shortest-lived \AblationPct\,\% & Wilcoxon signed-rank test on
+the per-run difference in b7 accuracy drop, with a bootstrap interval, on \RunsHfive\ E2 checkpoints &
+A comparison passes if Holm $p<\alpha$, the mean is positive and the bootstrap lower bound exceeds
+zero. Confirmed if both comparisons pass\\
+\rowrule
+H4 & In the $G=\Gmax$ runs the learned log half-lives form about $m$ clusters near the lag bands &
+Gaussian mixture with the number of components chosen by the Bayesian information criterion (BIC) & Exploratory: no test and no
+verdict\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+Significance level $\alpha=\AlphaLevel$ (not the decay $\alpha_t$ of~\eqref{eq:kda}),
+$\delta=\DeltaPts$\pts, acc = macro test accuracy of a run, $G_{\max}=d_k=\Gmax$ (the finest
+setting), TOST = two one-sided tests, Holm $p$ = Holm-adjusted $p$-value. Differences are paired by
+seed. Bands b0--b7 are defined in Section~\ref{sec:task}, experiments E1--E3 in
+Table~\ref{tab:grid}, and ``success'' (macro accuracy of at least \SuccessPct\,\%) in Section~\ref{sec:design}.
+\end{minipage}
+\end{table*}
+
+\subsection{Research methodology}\label{sec:methodology}
+To answer the research questions, we train small models under controlled conditions and test pre-registered hypotheses. The main architectural factor, $G$, is varied in a single code path with identical gate initialization, while the state size, learning rate, step budget and data are held fixed. This separates granularity from parameterization and from the initial spread of decay rates. The outcomes are measured on synthetic tasks, because a synthetic task lets us set the number of simultaneous timescales by design (Section~\ref{sec:gap}). Runs are paired by seed, which removes data variation from every contrast. We pre-registered the analysis~\cite{nosek2018prereg} because a null was a live outcome, and non-inferiority and equivalence tests let a null count as evidence rather than as a failure to find an effect. The one-head design is justified in Section~\ref{sec:theory}. The subsections below give the heuristic prediction, the design, the model and gate dial, the task and data, training and the pilot, the statistical analysis, the pre-registration and its deviations, and the threats to validity.
+
+\subsubsection{Theory and predictions}\label{sec:theory}
+This part is a heuristic, written before the main experiments. It motivates H2a and the design, and it is not a result.
+
+Consider an association written with its key mass on channel $j$ and queried $L$ tokens
+later. Each step multiplies row $j$ of the state by $\alpha_{t,j}\in(0,1)$, so the association
+keeps a fraction $\bar\alpha_j^{\,L}$, where $\bar\alpha_j$ is the channel's geometric-mean decay.
+We summarize a decay by its half-life $h=\ln 2/\ln(1/\bar\alpha)$. Intuitively, under memory pressure a gate must preserve an association until its query, then let it fade so the state can make room. For a pair from lag band $b$, with lags in $[L_{\min,b}, L_{\max,b}]$, this means satisfying two competing requirements. Retention requires it to survive until its query, even
+at the longest lag, so $\bar\alpha^{L_{\max,b}}\ge\rho$ for a readout threshold $\rho$.
+Clearing requires it to fade soon afterwards to free room in the state, so
+$\bar\alpha^{cL_{\min,b}}\le\varepsilon$ for some $c>1$ and $\varepsilon<\rho$ chosen so that the
+window below is nonempty. Together they give a window of usable half-lives for band $b$,
+\begin{equation}\label{eq:window}
+  \mathcal{W}_b = \Big[\frac{L_{\max,b}\ln 2}{\ln(1/\rho)},\;
+  \frac{c\,L_{\min,b}\ln 2}{\ln(1/\varepsilon)}\Big],
+\end{equation}
+whose location scales with the band's lags. Two bands whose windows do not overlap cannot be
+served by one decay rate. A head with $G$ independently gated groups can realize at most $G$
+distinct half-lives. If a task needs $m$ bands with pairwise disjoint windows and $\Heff$ heads
+(and possibly layers) can specialize to different bands, covering every band needs $\Heff G\ge m$,
+which gives the motivating prediction
+\begin{equation}\label{eq:gstar}
+  \Gs \approx \lceil m/\Heff \rceil .
+\end{equation}
+For illustration take $\rho=\TheoryRho$, $\varepsilon=\TheoryEps$ and $c=\TheoryC$, which make each
+window about \WinWidthOct\ octaves wide. The band subsets we use for $m\le 4$ are at least about
+\UsedBandSepMinOct\ octaves apart, so their windows are disjoint and, with a single
+specializing unit ($\Heff=1$), the prediction is $\Gs\approx m$. With all eight bands the adjacent
+windows only just separate, so $\Gs$ may fall below $m$. Because each of the \NLayers\ layers has
+its own gate, $\Heff$ lies between 1 and \NLayers\ even with one head, so the predicted $\Gs$ ranges
+from $\lceil m/\NLayers\rceil$ to $m$. With several heads, $\Heff$ would be large enough that
+$\Gs=1$ for every $m$ we use and the sweep could not discriminate, so the design uses one head and
+compares heads in a separate experiment at equal state size (E3 in Table~\ref{tab:grid}, which tests H3).
+
+Three caveats apply. First, a data-dependent scalar gate does not escape $\Heff G\ge m$ within a
+sequence, because it shrinks every stored association at the same step, but it can adapt between
+sequences, which the between-sequence control tests (H2b). Second, \eqref{eq:gstar} is a heuristic
+rather than a theorem, and its constants and $\Heff$ are not measured. Third, the prediction applies
+only when the state is full enough that clearing matters, and a pair can also be cleared by the
+delta write when its key recurs, so decay is not the only way to free room. Whether our load
+created such pressure is examined in Section~\ref{sec:h2a}.
+
+\subsection{Experimental setup}
+\subsubsection{Design}\label{sec:design}
+The study trains small two-layer models from scratch and measures recall. The independent
+variables are the number of gates per head $G$, the number of lag bands per sequence $m$, which sets the number of simultaneous timescales, the
+mixture (within or between sequences), the number of heads $H$ (E3) and the key cue (uncued condition).
+The state size, total load, learning rate, step budget, gate initialization and the data each
+seed sees are held fixed. A cell is one combination of experiment, $G$ and $m$, and each registered
+cell has \NSeeds\ seeds (Table~\ref{tab:grid}). The unit is the run, and the dependent variable is run
+accuracy, the macro accuracy, that is, the unweighted mean of its per-band test accuracies. H4 and H5
+also use each run's learned half-lives and its accuracy drop under ablation
+(Section~\ref{sec:task}). Because pilot outcomes were bimodal (long bands were
+learned fully or not at all), a pre-declared rule made success, macro accuracy
+of at least \SuccessPct\,\%, the outcome for H2a. The non-inferiority and equivalence tests and $\Gs$
+use macro accuracy itself (Table~\ref{tab:hyp}). A band counts as
+learned when its test accuracy reaches \LearnedPct\,\%. Time-to-learn is based on validation accuracy
+and uses a lower threshold, \LeaveChance\ (about 2\,\%, five times chance). The margin for the
+non-inferiority and equivalence tests is
+$\delta=\max(\DeltaFloor\pts,\ \DeltaFactor\times\text{pilot SD})=\DeltaPts\pts$, where the pilot
+standard deviation (SD)
+of the seed-paired difference $\mathrm{acc}(G{=}1)-\mathrm{acc}(G_{\max})$ at $m=4$ was
+\PilotSDRounded\pts over \PilotNSeeds\ seeds. The margin is meant to exceed seed-to-seed noise (hence a multiple of the pilot SD) while never falling below \DeltaFloor\pts, the smallest accuracy difference we would treat as meaningful.
+
+Table~\ref{tab:grid} lists the grid as run. E3 keeps the state at \StateSize\ entries per layer
+(four heads of $16\times16$ against one head of $32\times32$) with $H=\HEthree$ heads of $d_k=\DkEthree$, so its number of decay rates per layer, $H\cdot G\in\{\HGlevels\}$, matches the E2 cells
+with one head and $G\in\{\HGlevels\}$. E3, its E2 comparison cells and part of E2-ctrl were also
+run on A100 GPUs as a hardware replication. A rule fixed before any E3 result made the H100 runs primary and the A100 runs the
+replication (Tables~\ref{tab:dev} and~\ref{tab:h3}).
+
+\begin{table}[t]
+\centering
+\caption{Experiment grid as run. Every registered cell has \NSeeds\ seeds (0--\SeedMax), except the
+E2-ctrl replication (seeds \RescueSeeds). Pilot cells are not registered.}\label{tab:grid}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}% vertically centre the X column
+\newcommand{\rowrule}{\midrule[0.2pt]}% thin separator between rows
+\begin{tabularx}{\columnwidth}{@{}lLrll@{}}
+\toprule
+Exp. & Cells & Runs & GPU & Feeds\\
+\midrule
+E1 & $G\in\{\GlevelsEone\}$; one band, b0 or b7 & \RunsEone & H100 & H1\\
+\rowrule
+E2 & $G\in\{\GlevelsEtwo\}$; $m=1$ (b3), 2 (b0, b7), 4 (b0, b2, b5, b7), 8 (all bands) &
+\RunsEtwo & H100 & H1, $\Gs$, H2a\\
+\rowrule
+E2-ctrl & $G\in\{\GlevelsEtwoctrl\}$; the $m=4$ bands, one band per sequence & \RunsEtwoctrl &
+H100 & H2b\\
+\rowrule
+E3 & $H=\HEthree$, $d_k=\DkEthree$; $G\in\{\GlevelsEthree\}$; $m\in\{4,8\}$ & \RunsEthree & H100 &
+H3\\
+\rowrule
+Uncued & $G\in\{\GlevelsUncued\}$; $m=4$, keys not band-cued & \RunsUncued & H100 & descriptive\\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Registered grid, total}} & \textit{\RunsRegistered} & & \\
+\midrule
+Repl. & E3 (\RunsEthreeAhundred); its E2 cells (\RunsEtwoAhundred); E2-ctrl $G\in\{1,\Gmax\}$
+(\RunsEtwoctrlAhundred) & \RunsRescue & A100 & H3, H2b repl.\\
+\rowrule
+Ablation & E2 checkpoints, $G\in\{\AblationMinG,\Gmax\}$, $m\in\{4,8\}$; evaluation only & \RunsHfive &
+A100 & H5\\
+\rowrule
+Pilot & calibration of load, $d_k$, learning rate, budget, $\delta$ & \RunsPilot & H100 & ---\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Model and gate dial}\label{sec:model}
+The model has an embedding, \NLayers\ blocks of [root-mean-square normalization (RMSNorm) $\to$
+KDA layer $\to$ residual, followed by RMSNorm $\to$ Swish-gated linear unit (SwiGLU) multilayer perceptron (MLP) $\to$ residual], a
+final RMSNorm layer and an untied output layer, with
+$d_{\mathrm{model}}=\DModel$. The one-head model has one head with $d_k=d_v=\Dk$ and a state of
+\StateSize\ entries per layer. The KDA layer follows the flash-linear-attention
+parameterization~\cite{fla_software}, using $q,k,v$ projections with causal depthwise convolutions,
+$L_2$-normalized $q$ and $k$, $\beta_t=\sigma(W_\beta x_t)$ and a sigmoid output gate.
+
+The gate dial (Fig.~\ref{fig:dial}) is one implementation for every $G$. A low-rank projection
+$d_{\mathrm{model}}\to d_k\to HG$ gives $G$ raw values $r_t$ per head, which are activated and
+copied to adjacent channels, each value to $d_k/G$ of them:
+\begin{equation}
+  \tilde g_t = -e^{A}\,\mathrm{softplus}(r_t + b),\qquad
+  g_t = \mathrm{repeat}(\tilde g_t,\ d_k/G),
+\end{equation}
+where $A$ and $b$ are learned and initialized below. The decay $\alpha_t=\exp(g_t)$, taken elementwise,
+enters~\eqref{eq:kda} unchanged. ($G=1$ is KDA with tied gates, not Gated
+DeltaNet, which differs in parameterization and kernel details.) Only the width of the gate's last
+layer changes with $G$, so the one-head model has about 0.65M parameters at every $G$ ($G$ changes
+the count by under 0.5\,\%). The four-head E3 models ($H=\HEthree$, $d_k=d_v=\DkEthree$) have about \ParamsEthreeMorePct\,\% more
+parameters and a total key/value width $H\cdot d_k$ of \KeyWidthEthree\
+against \KeyWidthHone, because E3 matches the state size and not the projection width. We report
+width and parameter count rather than matching them (Table~\ref{tab:dev} and
+Section~\ref{sec:threats}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/gate_dial.png}
+\caption{The granularity dial ($d_k=\Dk$). In the gate's pipeline only the two shaded steps, the
+gate projection's output width and the repeat factor, change with $G$. Each row is one
+$G\in\{\GlevelsEtwo\}$ and each block one gate, shared by $d_k/G$ adjacent key
+channels.}\label{fig:dial}
+\end{figure}
+
+The initialization is the same at every $G$, with $A=0$ and gate bias $b=\GateBiasInit$ for every
+group, an initial decay of about \InitDecay\ (half-life about \InitHalfLife\ tokens). This also holds
+the initial range of decay fixed across $G$, which Section~\ref{sec:related} identifies as a confound. The flash-linear-attention default~\cite{fla_software} draws a random bias per channel, which would hand $G=d_k$ a spread of timescales at step zero for free, so we override it.
+
+\subsubsection{Task, data and instrument}\label{sec:task}
+The data are generated, not collected. The instrument is a seeded generator that produces every
+sequence in the associative-recall format of MQAR~\cite{arora2024zoology}, with lags set by design
+instead of drawn from one distribution. Each run records its
+per-band test accuracy, learning curves, time-to-learn and a summary of its learned gates.
+
+Each sequence has \SeqLen\ tokens and holds $N=\LoadN$ key--value pairs. A pair is written as
+\texttt{[key][value]} and queried $L$ tokens later by repeating the key. The model must output the
+value. Loss and accuracy are computed only at query positions, over the full vocabulary (chance
+\Chance). Each key is written once per sequence and appears again only as its query, so no pair can be overwritten before it is read. Similar key vectors can still interfere through the delta update, but
+forgetting before a pair's query must come from decay. After the query, the delta write at the repeated key could also clear the pair.
+
+Each pair belongs to one of \NBands\ log-spaced lag bands, b0 to b7, with lags of
+\BandLoZero--\BandHiZero, \BandLoOne--\BandHiOne, \BandLoTwo--\BandHiTwo,
+\BandLoThree--\BandHiThree, \BandLoFour--\BandHiFour, \BandLoFive--\BandHiFive,
+\BandLoSix--\BandHiSix\ and \BandLoSeven--\BandHiSeven\ tokens. A lag is drawn log-uniformly within
+its band. A condition uses $m$ bands (Table~\ref{tab:grid}) and splits the fixed total $N$ equally
+across them, so ``more bands'' never means ``more pairs''. By default keys are band-cued, so band
+$b$ draws its keys from its own block of key tokens and a key identifies its band. The uncued condition
+draws keys from the full range. In the between-sequence control (E2-ctrl), every pair of a sequence
+comes from one band chosen per sequence, with the same bands as $m=4$, so the dataset mixes four
+timescales, but no single sequence does (Fig.~\ref{fig:task}).
+
+Training batches are seeded by (seed, step), so a given seed sees identical data at every $G$
+and runs are paired by seed. Validation uses a fixed set of \ValSize\ sequences per run, scored
+every \EvalEvery\ steps. Each condition's test set has \TestSize\ sequences from a fixed seed.
+
+For each run, the half-life of a gate group (Section~\ref{sec:theory}) is computed from $\bar g=\ln\bar\alpha$, the group's log-decay averaged over every token position of the first \GateSeqs\ sequences of the run's test
+set, computed with the final weights, as $h=\ln 2/(-\bar g)$. Groups are then ranked by half-life within each layer. The
+longest-lived and shortest-lived sets are the top and bottom \AblationPct\,\% of that ranking, and the random set is
+one seeded draw of the same size per run. An ablation sets the log-decay of the chosen \AblationPct\,\% of groups (in
+both layers) to \AblationLogDecay\ at every token of every test sequence, so those groups retain
+essentially nothing from one token to the next, and the model is re-scored on its
+\TestSize-sequence test set with nothing retrained.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/task.png}
+\caption{The two mixture conditions. (a) Within-sequence mixture ($m=4$): one sequence mixes
+pairs from four lag bands. (b) Between-sequence control: the same bands over the dataset, but one
+band per sequence, so a single data-dependent decay could suffice. In this schematic, each arc joins a
+pair's write to its query, and only a few of the $N=\LoadN$ pairs per sequence are drawn.}\label{fig:task}
+\end{figure}
+
+\subsubsection{Training and pilot}
+Every run uses AdamW with momentum coefficients \AdamBetas\ and weight decay \WeightDecay\ on weight matrices, learning rate \LR\ for every $G$ with \WarmupPct\,\% linear warm-up and cosine decay to \MinLRPct\,\% of the peak rate, batches of \BatchSize\ sequences, mixed precision, gradient clipping at
+\GradClip, and a fixed budget of \Steps\ steps with no early stopping (the budget rule changed before registration, DEV-13 in Table~\ref{tab:dev}).
+
+A pilot of \RunsPilot\ runs set the load, $d_k$, the learning rate, the step budget and $\delta$
+(Section~\ref{sec:design}). The planned state size changed after the pilot (DEV-11 in Table~\ref{tab:dev}).
+The learning rate was tuned at $m=4$ only, which Section~\ref{sec:threats} lists as a limitation.
+The learning-rate rule, fixed in advance, was to use one rate for every $G$ if $G=1$ and
+$G=\Gmax$ were best at the same rate. Both were best at \LR.
+
+\subsubsection{Descriptive statistics and statistical analysis}\label{sec:analysis}
+As descriptive statistics, for every cell (experiment $\times$ $G$ $\times$ $m$) we report the
+mean and SD of macro test accuracy and the number of successful runs over the \NSeeds\ seeds
+(Table~\ref{tab:desc}, appendix). Most result figures show every seed as a point, and
+Fig.~\ref{fig:curves} shows per-seed training curves.
+
+The tests of Table~\ref{tab:hyp} are of four kinds, each chosen to match its data: one-sided paired $t$-tests for
+non-inferiority, two one-sided tests (TOST) for equivalence~\cite{schuirmann1987tost}, mixed
+models with likelihood-ratio tests~\cite{bates2015lme4} for binary
+success with seeds shared across $G$, and Wilcoxon signed-rank
+tests~\cite{wilcoxon1945} for the skewed, bimodal ablation drops. Paired tests use the seed
+pairing. A non-inferiority test asks whether $G=1$ is at worst $\delta$ below
+$G=\Gmax$, while equivalence (TOST) is the stronger claim that the two are within $\pm\delta$ of
+each other, so passing a non-inferiority test does not grant equivalence. Paired tests report the 95\,\% $t$
+interval and a percentile bootstrap interval~\cite{efron1993bootstrap} (\BootReps\ resamples), and the
+mixed models report profile-likelihood intervals.
+
+Holm's correction~\cite{holm1979}, which adjusts $p$-values for running several tests at once, runs over exactly \HolmN\ tests: H1 (three bands), H2a, H2b, H3 (the H3a equivalence test)
+and H5 (two comparisons). We call H3b \emph{supported} rather than confirmed, because its deciding
+test sits outside the Holm family, and we call a test \emph{inconclusive} when it shows neither
+equivalence nor a difference. Two planned analyses are exploratory and outside the Holm family: H4, a
+BIC-selected~\cite{schwarz1978bic} Gaussian mixture on the log half-lives of the $G=\Gmax$ runs,
+and time-to-learn, the first validation step at which a band's accuracy exceeds \LeaveChance,
+right-censored at the budget and modeled with Kaplan--Meier curves~\cite{kaplan1958} and Cox
+regressions~\cite{cox1972} stratified by seed.
+
+\subsubsection{Pre-registration and deviations}
+The hypotheses, verdict rules, outcomes, fixed design, $\delta$ and the pilot record were frozen
+in a pre-registration before any main-grid run. Departures from the original design are logged, and Table~\ref{tab:dev} lists the material ones, all of which were made before registration. Tags are those of the full deviation log, so they are not consecutive. One pilot go/no-go criterion was missed (Table~\ref{tab:dev}).
+None of the deviations changes $\delta$, the significance level, the Holm family or a verdict rule. Runs were
+bit-reproducible on the same GPU model.
+
+\begin{table*}[t]
+\centering
+\caption{Material deviations from the original design.}\label{tab:dev}
+\footnotesize
+\renewcommand{\tabularxcolumn}[1]{m{#1}}% vertically centre the X column
+\newcolumntype{M}[1]{>{\raggedright\arraybackslash}m{#1}}% vertically centred fixed column
+\newcommand{\rowrule}{\arrayrulecolor{black!25}\midrule[0.2pt]\arrayrulecolor{black}}% grey hairline
+\begin{tabularx}{\textwidth}{@{}lLM{0.15\textwidth}@{}}
+\toprule
+Tag & Change & Affects\\
+\midrule
+DEV-1 & Only a non-finite loss fails a run (one rerun). Runs still at chance after a quarter of the
+budget are kept, not failed & failure rule\\
+\rowrule
+DEV-7 & MQAR anchor experiment (E0) deferred, because no generator for it was ever specified. The
+registered grid is \RunsRegistered\ runs: \RunsMain\ main-grid runs plus \RunsUncued\ uncued runs, a
+descriptive check & E0\\
+\rowrule
+DEV-11 & State reduced to $d_k=d_v=\Dk$ and $G_{\max}=\Gmax$ (planned: \DkPlanned) at $N=\LoadN$,
+and E3 to $H=\HEthree$, $d_k=\DkEthree$, because the planned state left $G=1$ at ceiling & all
+experiments\\
+\rowrule
+DEV-13 & \Steps\ steps for every run, instead of a multiple of the step at which the slowest pilot
+run left chance & all runs\\
+\rowrule
+DEV-14, 15, 17 & E3, its E2 comparison cells and part of E2-ctrl were run on both H100 and
+A100 GPUs. A rule fixed before any E3 result made H100 primary and A100 the replication. Some
+E2-ctrl cell means had already been seen & H2b, H3 data source\\
+\midrule
+Note & Post hoc: the diagnostics behind Figs.~\ref{fig:coord}, \ref{fig:steps}
+and~\ref{fig:curves} and the kernel re-scoring (Section~\ref{sec:threats}) were added after
+interim results had been seen & exploratory only\\
+\rowrule
+Note & Go/no-go: the pilot criterion ($G=1$ at $m=4$ within \GoNoGoLo--\GoNoGoHi\,\%) was missed,
+and how it was resolved was not recorded & no test or verdict\\
+\rowrule
+Note & E3 matches state size but not key/value width or parameter count, found when counting
+the instantiated models. Reported, not corrected & H3 interpretation\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsubsection{Threats to validity}\label{sec:threats}
+We group the threats as internal, construct, external and statistical-conclusion validity.
+
+Internal validity is threatened because the learning rate could favor some $G$. One rate serves every $G$ under a
+pre-declared rule, but it was tuned at $m=4$ only. Runs with the same seed share their data but
+only part of their initialization, because the gate projection's width changes the number of random draws, so later weights initialize differently. This weakens the pairing without biasing it. Every paired contrast lies within one GPU model. Training used the chunked kernel, while the H5 evaluation used the recurrent kernel. In a post hoc check, the two agreed to within \HFiveKernelsMaxDiff\pts. Re-scoring the \KernelCheckRuns\ runs whose decays fell outside the
+kernel's tested range with a reference implementation (forward pass only) changed no accuracy by
+more than \KernelCheckMaxDiff\pts.
+
+Construct validity is threatened because the task is built to need timescales, which risks circularity. The
+between-sequence control, the $m=1$ condition and a theory stated before the main experiments reduce it. Conversely, the state can hold the full load without forgetting (Section~\ref{sec:h2a}), so the task may not force the several timescales it was designed to require. The
+number of bands $m$ also changes how far apart the bands are, so $m$ is confounded with band spacing, most of all at $m=2$. Similar key vectors can still interfere despite unique keys (Section~\ref{sec:task}), and band-cued keys make routing learnable (the uncued condition is the check). A mean half-life hides
+token-wise gating, so H4 is exploratory and H5 intervenes. H3
+matches state size, not width or parameter count (Section~\ref{sec:model}), so it compares layouts,
+not head count alone.
+
+External validity is limited because the models are tiny (about 0.65M parameters, \NLayers\ layers), the
+task synthetic, and the results come from one gate initialization and one training budget. No claim extends to language models.
+
+With \NSeeds\ seeds and bimodal outcomes, statistical power is the main limit on
+statistical-conclusion validity, and Section~\ref{sec:h2a} reports how far the main-grid spread
+exceeded the pilot SD that set $\delta$, by about \HTwobSDRatio\ to \ETwoMEightSDRatio\ times. The fixed budget truncates slow learners, and
+the post hoc analyses carry no error control and are labeled wherever they appear.
+
+% =====================================================================================
+\section{Results and Discussion}\label{sec:results}
+% =====================================================================================
+
+All runs finished, with one rerun after a non-finite loss (DEV-1, Table~\ref{tab:dev}). Of the \HolmN\ confirmatory tests in Table~\ref{tab:holm}, \HolmNPass\ pass. H1 and H5 are confirmed, H2a is not confirmed, H2b is inconclusive, and the layout-effect test for H3b is supported. Unless noted otherwise, differences are in accuracy points and are computed as $G=1$ minus $G=\Gmax$, and intervals are 95\,\%. Per-cell descriptive statistics are in Table~\ref{tab:desc} (appendix).
+
+\begin{table*}[t]
+\centering
+\caption{Confirmatory results (Holm family of \HolmN\ tests).}\label{tab:holm}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llccccll@{}}
+\toprule
+ & Contrast & Estimate & 95\,\% interval & $p$ & Holm $p$ & Result & Verdict\\
+\midrule
+\multirow{3}{*}{H1} & b0 (E1): $G=1$ minus $G=\Gmax$ & \HOneBZeroEst &
+ \ci{\HOneBZeroCILo}{\HOneBZeroCIHi} & \HOneBZeroP & \HOneBZeroPHolm & \HOneBZeroPass &
+ \multirow{3}{*}{\HOneVerdict}\\
+\cmidrule(lr){2-7}
+ & b3 (E2, $m=1$) & \HOneBThreeEst & \ci{\HOneBThreeCILo}{\HOneBThreeCIHi} & \HOneBThreeP &
+ \HOneBThreePHolm & \HOneBThreePass & \\
+\cmidrule(lr){2-7}
+ & b7 (E1) & \HOneBSevenEst & \ci{\HOneBSevenCILo}{\HOneBSevenCIHi} & \HOneBSevenP &
+ \HOneBSevenPHolm & \HOneBSevenPass & \\
+\midrule
+H2a & $\log_2 G\times\log_2 m$ on success (E2) & \HTwoaEst &
+ \ci{\HTwoaCILo}{\HTwoaCIHi} & \HTwoaP & \HTwoaPHolm & \HTwoaPass & \HTwoaVerdict\\
+\midrule
+H2b & E2-ctrl: $G=1$ minus $G=\Gmax$ & \HTwobEst & \ci{\HTwobCILo}{\HTwobCIHi} & \HTwobP &
+ \HTwobPHolm & \HTwobPass & \HTwobVerdict\ (inconclusive)\\
+\midrule
+H3 & four heads $\equiv$ one, worst of three & --- & --- &
+ \HThreeP & \HThreePHolm & \HThreePass & H3b: supported\\
+\midrule
+\multirow{2}{*}{H5} & b7 drop: longest minus random & \HFiveLongVsRandomEst &
+ \ci{\HFiveLongVsRandomBootLo}{\HFiveLongVsRandomBootHi} & \HFiveLongVsRandomP &
+ \HFiveLongVsRandomPHolm & \HFiveLongVsRandomPass & \multirow{2}{*}{\HFiveVerdict}\\
+\cmidrule(lr){2-7}
+ & b7 drop: longest minus shortest & \HFiveLongVsShortEst &
+ \ci{\HFiveLongVsShortBootLo}{\HFiveLongVsShortBootHi} & \HFiveLongVsShortP &
+ \HFiveLongVsShortPHolm & \HFiveLongVsShortPass & \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+Estimates are in accuracy points, except H2a (log-odds). H1 $p$-values test non-inferiority against
+$-\DeltaPts$\pts. H2b and H3 $p$-values test equivalence within $\pm\DeltaPts$\pts, not differences
+from zero. The H3 comparisons are in
+Table~\ref{tab:h3}, and the H3 verdict comes from the pre-registered likelihood-ratio test outside
+the family. Intervals are 95\,\% $t$ (H1, H2b), profile likelihood (H2a) or bootstrap (H5). Differences are computed from unrounded values.
+\end{minipage}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/e1_acc_vs_G.png}
+\caption{E1 (H1): single-band test accuracy against $G$ for bands b0 and b7. Mean and 95\,\%
+interval, with one dot per seed.}\label{fig:e1}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/e2_headline.png}
+\caption{E2 (H2a, H2b): (a) macro test accuracy and (b) success rate against $G$ for each number
+of bands $m$. Lines are means over seeds, and dots in (a) are seeds. Stars mark $\Gs$, which is defined on
+accuracy and shown in both panels. Gray squares are the between-sequence control (E2-ctrl) at
+$G=1$, 4 and \Gmax, of which H2b compares $G=1$ with $G=\Gmax$. Accuracy is close to flat in $G$,
+and success rates vary without a consistent trend.}\label{fig:e2}
+\end{figure*}
+
+\subsection{H1: one gate was non-inferior at a single timescale}\label{sec:h1}
+H1 is \HOneVerdict. At a single timescale, $G=1$ was non-inferior to $G=\Gmax$
+(Table~\ref{tab:holm}, Figs.~\ref{fig:e1} and~\ref{fig:e2}(a)). The short b0 and intermediate b3 bands were at ceiling for both settings. These comparisons show that both settings can solve those bands but do not distinguish their performance, so the long-lag b7 band is the informative one. Mean accuracy was \EOneBSevenGOneAcc\,\% at $G=1$, \EOneBSevenGEightAcc\,\% at $G=8$, and \EOneBSevenGThirtytwoAcc\,\% at $G=\Gmax$. The paired difference favored $G=1$ by \HOneBSevenEst\pts, with a 95\,\% interval of \ci{\HOneBSevenCILo}{\HOneBSevenCIHi}. Every $G=1$ run reached at least \EOneBSevenGOneMin\,\%, whereas the $G=\Gmax$ runs ranged from \EOneBSevenGThirtytwoMin\ to \EOneBSevenGThirtytwoMax\,\%. This spread suggests that the finest setting learned the band unreliably within the fixed budget, rather than suffering a uniform deficit. Some runs matched $G=1$, while others stayed far below it (Section~\ref{sec:posthoc}). The result establishes non-inferiority, not equivalence between the settings.
+
+\subsection{H2a and H2b: no firm answer on timescale-driven granularity}\label{sec:h2a}
+Neither H2a nor H2b resolves whether more simultaneous timescales require finer gates. H2a is \HTwoaVerdict. Its primary test asks whether the effect of $G$ on success changes with $m$. The estimated $\log_2G\times\log_2m$ interaction was \HTwoaEst\ (95\,\% interval \ci{\HTwoaCILo}{\HTwoaCIHi}, $p=\HTwoaP$). The pre-registered secondary model on logit accuracy agreed (not shown). The interaction was not established. The mixed-model fit was singular, with seed variance estimated at zero, so it reduced to ordinary logistic regression.
+
+Recall that $\Gs$ is the smallest gate count shown non-inferior to the finest setting. Its point estimates were \GstarMOne, \GstarMTwo, \GstarMFour\ and \GstarMEight\ at $m=1,2,4,8$ (Fig.~\ref{fig:e2}). Although this pattern resembles the predicted increase, the estimates do not show that more gates were needed. At $m=1$, every setting was at ceiling. At $m=2$, only \ETwoMTwoSuccNTotal\ of \DiagMTwoN\ runs met the macro-accuracy success cutoff of \SuccessPct\,\%. The separate per-band criterion shows that b7 reached \LearnedPct\,\% accuracy in only \DiagMTwoBsevenLearned\ runs, all at $G=16$. These runs raised the $G=16$ mean macro accuracy to \ETwoMTwoGSixteenAcc\,\%, compared with means from \ETwoMTwoGTwoAcc\,\% to \ETwoMTwoGOneAcc\,\% at the other settings. Here, $G=1$ appears non-inferior partly because the reference setting, $G=\Gmax$, also failed to learn b7. At $m=4$ and $m=8$, $\Gs$ defaulted to \Gmax\ because the paired intervals were too wide to establish non-inferiority for any coarser setting, not because $G=1$ was shown to be worse. For example, at $m=4$ the $G=1$ versus $G=\Gmax$ difference was \GstarMFourGoneEst \pts (95\,\% interval \ci{\GstarMFourGoneCILo}{\GstarMFourGoneCIHi}), while the bootstrap interval for $\Gs$ spanned the entire grid, \ci{\GstarMFourLo}{\GstarMFourHi}. Success rates were similarly flat, with between \ETwoMFourSuccNMin\ and \ETwoMFourSuccNMax\ of \NSeeds\ runs succeeding at $m=4$ for each $G$, and between \ETwoMEightSuccNMin\ and \ETwoMEightSuccNMax\ succeeding at $m=8$. The bootstrap-median $\Gs$ values, \GstarMOneBootMed, \GstarMTwoBootMed, \GstarMFourBootMed\ and \GstarMEightBootMed, meet one part of the H2a verdict rule, but the interaction criterion does not. H2a is therefore not confirmed, and the pattern is not evidence that the higher gate counts were necessary.
+
+The task may not have created the memory pressure assumed by the coverage theory. In E1 b7, every query lag is at least \BandLoSeven\ tokens in a \SeqLen-token sequence, so all \LoadN\ pairs are written before the first query. Yet $G=1$ recalled them at \EOneBSevenGOneAcc\,\%, with half-lives of at least \DiagGOneMinHLPow\ tokens. The state could therefore retain the full load without forgetting. 
+The larger-$m$ $G=1$ runs point the same way (post hoc). All successful $G=1$ runs at $m=4$ and $m=8$, namely \ETwoMFourGOneSuccN\ and \ETwoMEightGOneSuccN, respectively, had half-lives longer than the longest query lag in both layers. One slow gate per layer could serve every band, meaning the disjoint half-life windows assumed by~\eqref{eq:gstar} did not constrain the task. H2a is consequently a weak test of the coverage account here.
+
+There was also little information for estimating an interaction. Among the tested $m$ levels, $m=1$ was at ceiling and only \DiagMTwoBsevenLearned\ of \DiagMTwoN\ runs at $m=2$ learned b7. In practice, the interaction test therefore relied mainly on $m=4$ versus $m=8$. These conditions also differ in band spacing (Section~\ref{sec:threats}). The design had little power to detect anything but a large granularity--timescale interaction.
+
+H2b, the between-sequence control, is also inconclusive rather than negative. With one band per sequence, the $G=1$ minus $G=\Gmax$ difference was \HTwobEst\pts (95\,\% interval \ci{\HTwobCILo}{\HTwobCIHi}), wider than the equivalence margin of $\pm\DeltaPts$ points. The A100 rerun, which reuses some primary runs, was also inconclusive (Table~\ref{tab:h3}).
+
+The wide intervals reflect low power for equivalence and for estimating $\Gs$. The margin $\delta$ was set using a pilot standard deviation of \PilotSDRounded\pts, but the seed-paired differences had standard deviations of \HTwobPairSD\pts in E2-ctrl, \ETwoMFourPairSD\pts at $m=4$, and \ETwoMEightPairSD\pts at $m=8$, which are about \HTwobSDRatio, \ETwoMFourSDRatio\ and \ETwoMEightSDRatio\ times the pilot value. In E2-ctrl, the 90\,\% interval used by TOST had a half-width of \HTwobTostHalfWidth\pts, wider than the equivalence margin. Equivalence could not have been demonstrated at that variability, regardless of the observed mean. Thus, failing H2b or the $\Gs$ comparisons does not establish a difference, just as failing H2a does not establish that the required granularity stays flat.
+
+\begin{table}[t]
+\centering
+\caption{H3 and H2b comparisons with same-seed A100 reruns.}\label{tab:h3}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & H100 (primary) & A100 (same-seed rerun)\\
+\midrule
+$H{\cdot}G=4$ ($G$: 1 vs 4) & \HThreeHGFourEst\ \ci{\HThreeHGFourCILo}{\HThreeHGFourCIHi} &
+ \HThreeRepHGFourEst\ \ci{\HThreeRepHGFourCILo}{\HThreeRepHGFourCIHi}\\
+$H{\cdot}G=8$ ($G$: 2 vs 8) & \HThreeHGEightEst\ \ci{\HThreeHGEightCILo}{\HThreeHGEightCIHi} &
+ \HThreeRepHGEightEst\ \ci{\HThreeRepHGEightCILo}{\HThreeRepHGEightCIHi}\\
+$H{\cdot}G=16$ ($G$: 4 vs 16) &
+ \HThreeHGSixteenEst\ \ci{\HThreeHGSixteenCILo}{\HThreeHGSixteenCIHi} &
+ \HThreeRepHGSixteenEst\ \ci{\HThreeRepHGSixteenCILo}{\HThreeRepHGSixteenCIHi}\\
+Equivalence, worst $p$ & \HThreeP & \HThreeRepP\\
+Head effect (logit), $p$ & \HThreeLRTEst, \HThreeLRTPSci & \HThreeRepLRTEst, \HThreeRepLRTPSci\\
+\midrule
+H2b: $G=1$ minus $G=\Gmax$ & \HTwobEst\ \ci{\HTwobCILo}{\HTwobCIHi} &
+ \HTwobRepEst\ \ci{\HTwobRepCILo}{\HTwobRepCIHi}\\
+H2b equivalence $p$ & \HTwobP & \HTwobRepP\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{\columnwidth}\footnotesize
+H3 rows: four heads minus one head at equal $H\cdot G$, pooled over $m\in\{4,8\}$, in accuracy
+points with 95\,\% intervals ($G$ per head given as four-head vs one-head). The head effect is on
+the logit scale. H2b rows: $G=1$ minus $G=\Gmax$ in E2-ctrl. The H2b A100 column combines H100
+seeds \NonRescueSeeds\ with A100 seeds \RescueSeeds.
+\end{minipage}
+\end{table}
+
+\subsection{H3: four heads scored higher at matched state size}\label{sec:h3}
+H3 asks whether four heads can substitute for finer gates within one head when total state size and the number of decay rates per layer are matched. The results support H3b, showing that the layout matters. The pooled likelihood-ratio test found an overall layout effect (\HThreeLRTEst\ on the logit scale, $p=\HThreeLRTPSci$, across $\HThreeLRTN$ runs). This result is outside the Holm family, although its $p$-value would also clear the Holm threshold for \HolmN\ tests. The stricter, Holm-family equivalence test (H3a) did not pass (Table~\ref{tab:holm}).
+
+The direction of the effect is descriptive because H3b tests for a layout effect, not which layout is better. In the primary H100 runs, the four-head model had a positive point estimate at every matched $H\cdot G$, although the interval at $H\cdot G=16$ included zero (Table~\ref{tab:h3}). The comparison is not fully controlled. Despite equal state size, the four-head models have greater total key/value width and more parameters (Section~\ref{sec:model}). We can therefore say that these layouts differed, but not that head count alone caused the difference.
+
+The A100 rerun used the same seeds, and thus the same data and initialization, but consisted of new runs. It reproduced the positive direction at each matched $H\cdot G$, the failed equivalence test, and a significant overall layout effect ($p=\HThreeRepLRTPSci$, Table~\ref{tab:h3}). Because it reuses seeds, this checks hardware numerics rather than seed-to-seed variation. The sign of the advantage was more stable than its size. The advantage shrank as $H\cdot G$ increased on H100 but grew on A100, so we do not interpret that pattern as a trend.
+
+\subsection{H5: removing the longest-lived gates hurt long-lag recall most (ablated runs)}\label{sec:h5}
+H5 is \HFiveVerdict\ (Table~\ref{tab:holm}, Fig.~\ref{fig:h5}). The test compares the loss in b7 accuracy after forcing selected gate groups to forget immediately. Removing the longest-lived \AblationPct\,\% caused a drop \HFiveLongVsRandomEstAbs\pts larger than removing a random \AblationPct\,\%, and \HFiveLongVsShortEstAbs\pts larger than removing the shortest-lived \AblationPct\,\%. Both comparisons pass the pre-registered test, though the effect is uneven across runs. Of the \HFiveLongVsRandomN\ runs, \HFiveNBaselineNotLearned\ had not learned b7 at baseline, leaving little accuracy to lose, while \HFiveNAllCollapse\ runs lost more than \LearnedPct\pts whichever set was removed. On the shortest band, the pattern reverses, with removing the shortest-lived groups costing the most. This conclusion applies only to the ablated runs, with $G\in\{\AblationMinG,\Gmax\}$ and $m\in\{4,8\}$.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/h5_ablation.png}
+\caption{H5: drop in test accuracy by lag band after removing the longest-lived, a random or the
+shortest-lived \AblationPct\,\% of gate groups, at (a) $m=4$ and (b) $m=8$, in the \RunsHfive\
+ablated runs. Mean and 95\,\% interval.}\label{fig:h5}
+\end{figure}
+
+\subsection{Planned exploratory analyses}\label{sec:explore}
+The following analyses were planned but are exploratory and therefore do not contribute confirmatory tests to the Holm family. These include H4, time-to-learn, and the registered descriptive check with uncued keys (Section~\ref{sec:analysis}, Table~\ref{tab:grid}).
+
+H4 asks whether learned half-lives cluster around the task's lag bands. Among the $G=\Gmax$ runs, the number of BIC-selected clusters was within one of $m$ in \HFourNWithinMOne, \HFourNWithinMTwo, \HFourNWithinMFour\ and \HFourNWithinMEight\ of \HFourNRunsMOne\ runs at $m=1,2,4,8$, respectively (per-run fits, not plotted). However, a similar number of clusters does not mean that those clusters match the lag bands. In the pooled half-lives shown in Fig.~\ref{fig:h4}, they generally did not. Many groups settled at half-lives beyond the longest lag. The exception was $m=2$, where nearly all groups settled near the short band.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/h4_half_lives.png}
+\caption{H4 (exploratory): learned half-lives of every gate group, both layers, in the $G=\Gmax$
+runs at (a)--(d) $m=1,2,4,8$. Gray bands mark the lag bands of the condition, and orange lines mark the centers of the
+Gaussian mixture fitted to the pooled half-lives, with $k$ components chosen by BIC.}\label{fig:h4}
+\end{figure*}
+
+The time-to-learn analysis likewise detected no overall effect of $G$. Across E2, the hazard ratio for a band to leave chance was \TtlAllHR\ per doubling of $G$ (95\,\% interval \ci{\TtlAllLo}{\TtlAllHi}). A ratio of unity means no change in learning speed. The only nominal effect was at $m=2$ ($\TtlMTwoHR$, $p=\TtlMTwoP$). It is uncorrected and comes from the condition where almost nothing beyond the short band is learned.
+
+In the uncued condition, keys do not reveal their lag band. At $m=4$, mean macro accuracy was \UncuedGOneAcc\,\%, \UncuedGFourAcc\,\% and \UncuedGThirtytwoAcc\,\% for $G=1$, $G=4$ and $G=\Gmax$, respectively (Table~\ref{tab:desc}). This was the only condition with point estimates that rose steadily as $G$ increased. The estimated difference between $G=\Gmax$ and $G=1$ was \UncuedGThirtytwoMinusGOneEst\pts (95\,\% interval \ci{\UncuedGThirtytwoMinusGOneCILo}{\UncuedGThirtytwoMinusGOneCIHi}). Because this interval includes zero, the pattern is suggestive, not conclusive.
+
+\subsection{Post hoc analyses}\label{sec:posthoc}
+The following analyses were not pre-registered. We added them after seeing the E1 b7 and E2 $m=2$ results, initially to check for configuration or data errors, and we found none. They describe patterns in the runs, but the explanations offered here remain hypotheses.
+
+One possible explanation is that fine-grained gates must coordinate to retain long memories. In E1 b7, every $G=1$ run learned the band (\DiagBSevenGOneNLearned\ of \DiagBSevenGOneN\ reached the \LearnedPct\,\% per-band threshold, a looser criterion than the \SuccessPct\,\% success cutoff counted in Table~\ref{tab:desc}), and the single gate in each layer nearly stopped decaying (Section~\ref{sec:h2a}). By contrast, only \DiagBSevenGThirtytwoNLearned\ of \DiagBSevenGThirtytwoN\ runs at $G=\Gmax$ learned b7. Among the $G=\Gmax$ runs that learned b7, the share of second-layer gate groups with half-lives at least as long as b7's shortest lag ranged from \DiagLoneFracGThirtytwoLearnedMin\ to \DiagLoneFracGThirtytwoLearnedMax. Among those that did not, it ranged from \DiagLoneFracGThirtytwoNotLearnedMin\ to \DiagLoneFracGThirtytwoNotLearnedMax\ (Fig.~\ref{fig:coord}). This association is consistent with a coordination account but does not establish it.
+
+Some $G=\Gmax$ runs were still improving at the end of the \Steps-step budget (Fig.~\ref{fig:curves}), so their misses may reflect slow learning within the allotted budget rather than an inability to learn the band. In the $m=4$ task, $G=\Gmax$ reached \LearnedPct\,\% validation accuracy on b7 at least as often as $G=1$ (\DiagMFourBSevenLearnedGThirtytwo\ versus \DiagMFourBSevenLearnedGOne\ of \NSeeds\ runs, Fig.~\ref{fig:steps}). Thus, the finest setting is not generally incapable of learning long lags.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/1c_e1_b7_longlived_vs_acc.png}
+\caption{Gate coordination (post hoc): E1 b7 test accuracy against the share of second-layer gate
+groups whose half-life is at least \BandLoSeven\ tokens, at $G=8$ and $G=\Gmax$. One point per
+run, colored by seed as in Fig.~\ref{fig:curves}. At $G=1$ the single gate of every run is
+long-lived (not plotted).}\label{fig:coord}
+\end{figure}
+
+Another possible explanation is that the model learns long memory through intermediate lag bands. At $m=4$, among runs that reached the \LearnedPct\,\% validation threshold on both b5 and b7, b5 came first in \DiagMFourFiftyBfiveFirst\ of \DiagMFourFiftyBoth, and \DiagMFourFiftySevenOnly\ runs reached the threshold on b7 without first reaching it on b5 (Fig.~\ref{fig:steps}). E1 limits this interpretation. With b7 as the only band and no shorter band present, $G=1$ learned it in every run, so intermediate bands are not necessary. The ordering could also simply reflect b7 being harder. Neither explanation is tested here, but Section~\ref{sec:future} proposes direct tests.
+
+
+\subsection{Discussion}\label{sec:discussion}
+In this setting, finer gates within one head did not improve recall, while the four-head layout scored higher at equal state size. The exploratory analyses suggest several possible explanations, none tested directly. First, fine-grained gates may need to coordinate. With one gate, channels move toward long memory together, whereas with $G=\Gmax$ each group must learn a long half-life on its own. Runs may fail when too few groups do (Fig.~\ref{fig:coord}). Second, long memory may be learned in steps through intermediate lag bands (Fig.~\ref{fig:steps}), a progression that comes from the data rather than from the gate count. Third, the poor $m=2$ results may reflect competition from the short band. Nearly all gate groups settled near b0 (Fig.~\ref{fig:h4}), while b7 was learned when it was the only band (E1).
+
+The theory also counts each layer as a potential specialist. Because each of the \NLayers\ layers has its own gate, even $G=1$ provides two independently decaying gates. This could explain why finer gates did not matter at $m\le2$. It does not explain the flat results at $m\ge4$, where the heuristic predicts that one gate per layer should be insufficient.
+
+The heuristic's retention and clearing requirements receive different levels of support. H5 is consistent with the retention requirement, in that long-lived groups help preserve long-lag information. However, this is a relatively weak test because any solution to long-lag recall needs some slow decay. By contrast, H4 does not show the clearing pattern assumed by the theory. Many learned half-lives extend well beyond the longest lag. The task did not force memories to clear after their queries (Section~\ref{sec:h2a}), so multiple timescales may not have been costly for a single gate. Clearing after a query could also come from the delta write at the repeated key rather than from decay (Section~\ref{sec:task}). The non-significant H2a result under these conditions therefore says little about tasks that do force clearing.
+
+The original research gap asked whether finer decay helps by covering multiple timescales or simply by adding capacity. H1 addresses capacity. On a single-timescale task, where timescale coverage cannot explain an advantage, $G=1$ was non-inferior to $G=\Gmax$ and the observed difference favored $G=1$. This provides no evidence that added capacity alone helps here, but non-inferiority does not establish equivalence. The coverage question remains open because H2a had neither sufficient power nor a task that forced clearing.
+
+The head comparison also needs a narrow interpretation. Beyond the width and parameter-count differences noted in Section~\ref{sec:h3}, separate heads bring their own decay, write strength and erasure. The result is compatible with designs such as Mamba-2, which uses one scalar decay per head and relies on multiple heads, and RetNet, which spreads rates across heads~\cite{dao2024mamba2,sun2023retnet}. This experiment cannot determine which property of separate heads is responsible.
+
+Prior endpoint comparisons favor per-channel decay in language models and Kimi Linear's synthetic recall tests~\cite{kimi2025linear,qin2025decay}. This study adds measurements of the intermediate settings, where finer gates showed no clear benefit in the present task. The difference from prior results could reflect model scale, unique and band-cued keys (the uncued runs leaned toward finer gates, as shown in Section~\ref{sec:explore}), the decay range identified by Qin et al., the shared gate initialization used here, which withholds the initial spread of timescales that the flash-linear-attention default gives per-channel gates (Section~\ref{sec:model}), or the fixed training budget (Fig.~\ref{fig:curves}). The study does not separate these explanations.
+
+\subsection{Limitations}\label{sec:limitations}
+Our results do not establish:
+\begin{itemize}
+\item That per-channel gates are useless in real language models (Section~\ref{sec:threats}).
+\item That \Gmax\ gates can never learn long lags, given the fixed budget and a learning rate tuned
+  only at $m=4$ (Section~\ref{sec:threats}, Fig.~\ref{fig:curves}).
+\item That head count alone caused the four-head advantage, since key/value width and parameter count also differ (Section~\ref{sec:model}).
+\item That more timescales do not need more gates, since H2a in practice compared only $m=4$ with $m=8$ and the task did not force clearing (Sections~\ref{sec:h2a} and~\ref{sec:discussion}).
+\item The effect of the number of timescales alone, since $m$ also changes the spacing of the
+  bands (Section~\ref{sec:threats}).
+\item That the two settings of H2b differ, since the interval is too wide
+  (Section~\ref{sec:h2a}).
+\item That one gate suffices when keys do not reveal their band, since the uncued runs leaned the other way (Section~\ref{sec:explore}).
+\end{itemize}
+
+\section{Conclusions and Future Work}\label{sec:conclusion}
+
+For this setting, with shared gate initialization and a fixed training budget, the study answers its research questions as follows. For RQ1 (O1), one gate per head was non-inferior to the finest granularity at a single timescale (H1 \HOneVerdict). For RQ2 (O2), the multi-timescale tests did not establish that more bands require more gates (H2a \HTwoaVerdict), and the between-sequence control remained inconclusive (H2b \HTwobVerdict). For RQ3 (O3), four heads scored higher at matched state size (H3b supported), but the comparison does not isolate head count because width and parameter count also differ (Section~\ref{sec:model}). For RQ4 (O4), ablating the longest-lived gates hurt long-lag recall (H5 \HFiveVerdict), while learned half-lives did not track the lag bands (H4, exploratory). The optional language-model check (O5) was not pursued. Overall, the results do not justify finer within-head decay for this synthetic setting, but they do not settle whether it helps when a task forces competing timescales or at language-model scale.
+
+\subsection{Future work}\label{sec:future}
+Future work should train longer and tune the learning rate per $G$, to see whether $G=\Gmax$
+catches up at the longest lags. Initializing gates at spread-out timescales, treated as a factor, would test the coordination
+reading, and a lag curriculum from short to long would test the stepping-stone reading. A task
+that varies the number of bands and their spacing separately, and an E3 with key/value width and parameter count matched, would isolate what about heads helps. A check at language-model scale
+remains open (O5).
+
+\subsection{Lessons learned}\label{sec:lessons}
+Several lessons follow from this project. First, a pilot should estimate seed variance, not only means, before an equivalence margin is fixed. Our margin was set from a pilot spread that the main grid exceeded, which left the H2b equivalence test underpowered. Second, a pilot should check every condition for both a ceiling and a floor. A staged pilot caught a ceiling before registration, since at the planned state size one gate was at ceiling on every band and the sweep could not have shown an effect. The main grid then showed a floor at $m=2$, where only \DiagMTwoBsevenLearned\ of \DiagMTwoN\ runs learned the long band, which left H2a with two informative levels of $m$. Third, width and parameter count should be matched before layouts are compared (Section~\ref{sec:model}). Finally, pre-registration was most useful when results were surprising. Fixed verdict rules and a logged list of changes kept confirmatory and post hoc results apart. When one gate outscored the finest setting at b7, the result was checked against configuration and data before it was interpreted, and later against the kernel's numerical range. A gap in that record, the missed go/no-go criterion, shows why it matters. Its resolution was not recorded, so readers cannot assess how that deviation affected the study.
+
+\onecolumn
+\appendix
+Table~\ref{tab:desc} gives the per-cell descriptives, Fig.~\ref{fig:curves} the E1 b7
+training curves, and Fig.~\ref{fig:steps} the $m=4$ stepping-stone diagnostic.
+
+\begin{table}[h]
+\centering
+\caption{Per-cell descriptive statistics: mean macro test accuracy in \% (SD), and the number of
+successful runs of \NSeeds\ (macro accuracy at least \SuccessPct\,\%). E1 rows give the single
+band's accuracy. E3 uses $H=\HEthree$ heads, so its $G=1,2,4$ correspond to
+$H\cdot G=\HGlevels$.}\label{tab:desc}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & $G=1$ & 2 & 4 & 8 & 16 & \Gmax\\
+\midrule
+E1, b0 & \dcell{\EOneBZeroGOneAcc}{\EOneBZeroGOneSD}{\EOneBZeroGOneSuccN} & & &
+ \dcell{\EOneBZeroGEightAcc}{\EOneBZeroGEightSD}{\EOneBZeroGEightSuccN} & &
+ \dcell{\EOneBZeroGThirtytwoAcc}{\EOneBZeroGThirtytwoSD}{\EOneBZeroGThirtytwoSuccN}\\
+E1, b7 & \dcell{\EOneBSevenGOneAcc}{\EOneBSevenGOneSD}{\EOneBSevenGOneSuccN} & & &
+ \dcell{\EOneBSevenGEightAcc}{\EOneBSevenGEightSD}{\EOneBSevenGEightSuccN} & &
+ \dcell{\EOneBSevenGThirtytwoAcc}{\EOneBSevenGThirtytwoSD}{\EOneBSevenGThirtytwoSuccN}\\
+\midrule
+E2, $m=1$ & \dcell{\ETwoMOneGOneAcc}{\ETwoMOneGOneSD}{\ETwoMOneGOneSuccN} &
+ \dcell{\ETwoMOneGTwoAcc}{\ETwoMOneGTwoSD}{\ETwoMOneGTwoSuccN} &
+ \dcell{\ETwoMOneGFourAcc}{\ETwoMOneGFourSD}{\ETwoMOneGFourSuccN} &
+ \dcell{\ETwoMOneGEightAcc}{\ETwoMOneGEightSD}{\ETwoMOneGEightSuccN} &
+ \dcell{\ETwoMOneGSixteenAcc}{\ETwoMOneGSixteenSD}{\ETwoMOneGSixteenSuccN} &
+ \dcell{\ETwoMOneGThirtytwoAcc}{\ETwoMOneGThirtytwoSD}{\ETwoMOneGThirtytwoSuccN}\\
+E2, $m=2$ & \dcell{\ETwoMTwoGOneAcc}{\ETwoMTwoGOneSD}{\ETwoMTwoGOneSuccN} &
+ \dcell{\ETwoMTwoGTwoAcc}{\ETwoMTwoGTwoSD}{\ETwoMTwoGTwoSuccN} &
+ \dcell{\ETwoMTwoGFourAcc}{\ETwoMTwoGFourSD}{\ETwoMTwoGFourSuccN} &
+ \dcell{\ETwoMTwoGEightAcc}{\ETwoMTwoGEightSD}{\ETwoMTwoGEightSuccN} &
+ \dcell{\ETwoMTwoGSixteenAcc}{\ETwoMTwoGSixteenSD}{\ETwoMTwoGSixteenSuccN} &
+ \dcell{\ETwoMTwoGThirtytwoAcc}{\ETwoMTwoGThirtytwoSD}{\ETwoMTwoGThirtytwoSuccN}\\
+E2, $m=4$ & \dcell{\ETwoMFourGOneAcc}{\ETwoMFourGOneSD}{\ETwoMFourGOneSuccN} &
+ \dcell{\ETwoMFourGTwoAcc}{\ETwoMFourGTwoSD}{\ETwoMFourGTwoSuccN} &
+ \dcell{\ETwoMFourGFourAcc}{\ETwoMFourGFourSD}{\ETwoMFourGFourSuccN} &
+ \dcell{\ETwoMFourGEightAcc}{\ETwoMFourGEightSD}{\ETwoMFourGEightSuccN} &
+ \dcell{\ETwoMFourGSixteenAcc}{\ETwoMFourGSixteenSD}{\ETwoMFourGSixteenSuccN} &
+ \dcell{\ETwoMFourGThirtytwoAcc}{\ETwoMFourGThirtytwoSD}{\ETwoMFourGThirtytwoSuccN}\\
+E2, $m=8$ & \dcell{\ETwoMEightGOneAcc}{\ETwoMEightGOneSD}{\ETwoMEightGOneSuccN} &
+ \dcell{\ETwoMEightGTwoAcc}{\ETwoMEightGTwoSD}{\ETwoMEightGTwoSuccN} &
+ \dcell{\ETwoMEightGFourAcc}{\ETwoMEightGFourSD}{\ETwoMEightGFourSuccN} &
+ \dcell{\ETwoMEightGEightAcc}{\ETwoMEightGEightSD}{\ETwoMEightGEightSuccN} &
+ \dcell{\ETwoMEightGSixteenAcc}{\ETwoMEightGSixteenSD}{\ETwoMEightGSixteenSuccN} &
+ \dcell{\ETwoMEightGThirtytwoAcc}{\ETwoMEightGThirtytwoSD}{\ETwoMEightGThirtytwoSuccN}\\
+\midrule
+E2-ctrl & \dcell{\ETwoctrlGOneAcc}{\ETwoctrlGOneSD}{\ETwoctrlGOneSuccN} & &
+ \dcell{\ETwoctrlGFourAcc}{\ETwoctrlGFourSD}{\ETwoctrlGFourSuccN} & & &
+ \dcell{\ETwoctrlGThirtytwoAcc}{\ETwoctrlGThirtytwoSD}{\ETwoctrlGThirtytwoSuccN}\\
+Uncued & \dcell{\UncuedGOneAcc}{\UncuedGOneSD}{\UncuedGOneSuccN} & &
+ \dcell{\UncuedGFourAcc}{\UncuedGFourSD}{\UncuedGFourSuccN} & & &
+ \dcell{\UncuedGThirtytwoAcc}{\UncuedGThirtytwoSD}{\UncuedGThirtytwoSuccN}\\
+\midrule
+E3, $m=4$ & \dcell{\EThreeMFourGOneAcc}{\EThreeMFourGOneSD}{\EThreeMFourGOneSuccN} &
+ \dcell{\EThreeMFourGTwoAcc}{\EThreeMFourGTwoSD}{\EThreeMFourGTwoSuccN} &
+ \dcell{\EThreeMFourGFourAcc}{\EThreeMFourGFourSD}{\EThreeMFourGFourSuccN} & & & \\
+E3, $m=8$ & \dcell{\EThreeMEightGOneAcc}{\EThreeMEightGOneSD}{\EThreeMEightGOneSuccN} &
+ \dcell{\EThreeMEightGTwoAcc}{\EThreeMEightGTwoSD}{\EThreeMEightGTwoSuccN} &
+ \dcell{\EThreeMEightGFourAcc}{\EThreeMEightGFourSD}{\EThreeMEightGFourSuccN} & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\renewcommand{\thefigure}{A\arabic{figure}}
+\renewcommand{\theHfigure}{A\arabic{figure}}
+\setcounter{figure}{0}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figs/a1_e1_b7_val_curves.png}
+\caption{Training curves (post hoc): validation accuracy on E1 band b7 for every seed at (a)
+$G=1$, (b) $G=8$ and (c) $G=\Gmax$. The dotted line is chance.}\label{fig:curves}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figs/f9_m4_b5_b7_learn_step.png}
+\caption{Stepping stones (post hoc): for each E2 run at $m=4$, the first evaluation step at which
+b5 and b7 reach \LearnedPct\,\% validation accuracy, at (a)--(f) $G=\GlevelsEtwo$. One row per
+seed. Hollow markers in the gray lane were not reached within the budget.}\label{fig:steps}
+\end{figure}
+
+\twocolumn
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

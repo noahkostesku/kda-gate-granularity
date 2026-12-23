@@ -1,0 +1,409 @@
+% refs.bib for paper v2. Every entry was checked on 2026-11-15; the comment above each entry names
+% the page(s) it was checked against. Sources: the arXiv listing (via the arXiv API), PMLR
+% (proceedings.mlr.press), the NeurIPS and ICLR proceedings indexes, the TMLR papers page, the
+% repository README for software, and the publisher page or DOI record for the statistics
+% references. OpenReview could not be read (it requires a browser challenge), so venues that live
+% only there (COLM, ICLR 2021) rest on the arXiv comment or journal reference.
+% Keys are unchanged from paper v1.
+%
+% IEEE reference style: more than six authors print as "first author et al." (set below; the
+% full lists stay in this file). arXiv identifiers are printed as links, not as separate URL lines.
+@IEEEtranBSTCTL{IEEEexample:BSTcontrol,
+  CTLuse_forced_etal       = "yes",
+  CTLmax_names_forced_etal = "6",
+  CTLnames_show_etal       = "1"
+}
+
+% ---------------------------------------------------------------- linear attention and related
+% arXiv (authors, title; arXiv comment: "Kimi Linear tech report"). 60 names, "Kimi Team" first.
+@misc{kimi2025linear,
+  author   = {{Kimi Team} and Zhang, Yu and Lin, Zongyu and Yao, Xingcheng and Hu, Jiaxi and Meng, Fanqing
+            and Liu, Chengyin and Men, Xin and Yang, Songlin and Li, Zhiyuan and Li, Wentao and Lu,
+            Enzhe and Liu, Weizhou and Chen, Yanru and Xu, Weixin and Yu, Longhui and Wang, Yejie and
+            Fan, Yu and Zhong, Longguang and Yuan, Enming and Zhang, Dehao and Zhang, Yizhi and Liu, T.
+            Y. and Wang, Haiming and Fang, Shengjun and He, Weiran and Liu, Shaowei and Li, Yiwei and
+            Su, Jianlin and Qiu, Jiezhong and Pang, Bo and Yan, Junjie and Jiang, Zhejun and Huang,
+            Weixiao and Yin, Bohong and You, Jiacheng and Wei, Chu and Wang, Zhengtao and Hong, Chao and
+            Chen, Yutian and Chen, Guanduo and Wang, Yucheng and Zheng, Huabin and Wang, Feng and Liu,
+            Yibo and Dong, Mengnan and Zhang, Zheng and Pan, Siyuan and Wu, Wenhao and Wu, Yuhao and
+            Guan, Longyu and Tao, Jiawen and Fu, Guohong and Xu, Xinran and Wang, Yuzhi and Lai, Guokun
+            and Wu, Yuxin and Zhou, Xinyu and Yang, Zhilin and Du, Yulun},
+  title    = {{Kimi Linear}: An Expressive, Efficient Attention Architecture},
+  year     = {2025},
+  howpublished= {Technical report, \href{https://arxiv.org/abs/2510.26692}{arXiv:2510.26692}}
+}
+
+% arXiv (authors, title). Venue from the arXiv comment only ("Accepted at NeurIPS 2026", v2 of
+% 6 Nov 2026); the NeurIPS 2026 proceedings are not published yet.
+@inproceedings{hatamizadeh2026gdn2,
+  author   = {Hatamizadeh, Ali and Choi, Yejin and Kautz, Jan},
+  title    = {Gated {DeltaNet}-2: Decoupling Erase and Write in Linear Attention},
+  booktitle= {Advances in Neural Information Processing Systems ({NeurIPS})},
+  year     = {2026},
+  note     = {to appear, \href{https://arxiv.org/abs/2605.22791}{arXiv:2605.22791}}
+}
+
+% arXiv (authors, title). Venue from the arXiv comment ("Accepted to COLM 2025"); the COLM
+% proceedings are on OpenReview, which blocks automated access.
+@inproceedings{qin2025decay,
+  author   = {Qin, Zhen and Shen, Xuyang and Zhong, Yiran},
+  title    = {Elucidating the Design Space of Decay in Linear Attention},
+  booktitle= {Conference on Language Modeling ({COLM})},
+  year     = {2025},
+  note     = {\href{https://arxiv.org/abs/2509.05282}{arXiv:2509.05282}}
+}
+
+% TMLR papers page, https://jmlr.org/tmlr/papers/ (title, author, "October 2026", OpenReview id
+% FdXB4u27LD). The OpenReview forum itself blocks automated access. Not on arXiv.
+@article{factorial_decay,
+  author   = {Das, Satyajit},
+  title    = {Delta-Rule Writes in Linear Attention: A Controlled Factorial Study of Decay Design},
+  journal  = {Transactions on Machine Learning Research},
+  year     = {2026},
+  month    = oct,
+  url      = {https://openreview.net/forum?id=FdXB4u27LD}
+}
+
+% arXiv (authors, title; comment "ICLR 2025 camera ready") and the ICLR 2025 proceedings index,
+% https://proceedings.iclr.cc/paper_files/paper/2025.
+@inproceedings{yang2025gdn,
+  author   = {Yang, Songlin and Kautz, Jan and Hatamizadeh, Ali},
+  title    = {Gated Delta Networks: Improving {Mamba2} with Delta Rule},
+  booktitle= {International Conference on Learning Representations ({ICLR})},
+  year     = {2025},
+  note     = {\href{https://arxiv.org/abs/2412.06464}{arXiv:2412.06464}}
+}
+
+% arXiv (authors, title) and the NeurIPS 2024 proceedings index (Main Conference Track),
+% https://proceedings.neurips.cc/paper_files/paper/2024.
+@inproceedings{yang2024deltanet,
+  author   = {Yang, Songlin and Wang, Bailin and Zhang, Yu and Shen, Yikang and Kim, Yoon},
+  title    = {Parallelizing Linear Transformers with the Delta Rule over Sequence Length},
+  booktitle= {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume   = {37},
+  year     = {2024},
+  note     = {\href{https://arxiv.org/abs/2406.06484}{arXiv:2406.06484}}
+}
+
+% arXiv (authors, title) and PMLR, https://proceedings.mlr.press/v235/yang24ab.html.
+@inproceedings{yang2024gla,
+  author   = {Yang, Songlin and Wang, Bailin and Shen, Yikang and Panda, Rameswar and Kim, Yoon},
+  title    = {Gated Linear Attention Transformers with Hardware-Efficient Training},
+  booktitle= {Proceedings of the 41st International Conference on Machine Learning ({ICML})},
+  series   = {PMLR},
+  volume   = {235},
+  pages    = {56501--56523},
+  year     = {2024},
+  note     = {\href{https://arxiv.org/abs/2312.06635}{arXiv:2312.06635}}
+}
+
+% arXiv (authors, title; comment "ICML 2024") and PMLR,
+% https://proceedings.mlr.press/v235/dao24a.html.
+@inproceedings{dao2024mamba2,
+  author   = {Dao, Tri and Gu, Albert},
+  title    = {Transformers are {SSMs}: Generalized Models and Efficient Algorithms Through Structured
+            State Space Duality},
+  booktitle= {Proceedings of the 41st International Conference on Machine Learning ({ICML})},
+  series   = {PMLR},
+  volume   = {235},
+  pages    = {10041--10071},
+  year     = {2024},
+  note     = {\href{https://arxiv.org/abs/2405.21060}{arXiv:2405.21060}}
+}
+
+% PMLR, https://proceedings.mlr.press/v306/mei26a.html (authors, title, pages), and the ICML 2026
+% poster page. Not on arXiv. Table I's row was checked against the PMLR PDF on 2026-11-15.
+@inproceedings{mei2026hih,
+  author   = {Mei, Shijie and Yao, Man and Tong, Jiabo and Xu, Bo and Li, Guoqi},
+  title    = {{Head-in-Head} in Linear Attention},
+  booktitle= {Proceedings of the 43rd International Conference on Machine Learning ({ICML})},
+  series   = {PMLR},
+  volume   = {306},
+  pages    = {87457--87476},
+  year     = {2026},
+  url      = {https://proceedings.mlr.press/v306/mei26a.html}
+}
+
+% arXiv (authors, title) and the ICLR 2024 proceedings index,
+% https://proceedings.iclr.cc/paper_files/paper/2024 (which prints "James Y Zou").
+@inproceedings{arora2024zoology,
+  author   = {Arora, Simran and Eyuboglu, Sabri and Timalsina, Aman and Johnson, Isys and Poli, Michael
+            and Zou, James and Rudra, Atri and R{\'e}, Christopher},
+  title    = {{Zoology}: Measuring and Improving Recall in Efficient Language Models},
+  booktitle= {International Conference on Learning Representations ({ICLR})},
+  year     = {2024},
+  note     = {\href{https://arxiv.org/abs/2312.04927}{arXiv:2312.04927}}
+}
+
+% arXiv (authors, title). No proceedings version found in ICML 2025, ICLR 2025 or NeurIPS 2024/2025.
+@misc{wang2025ttr,
+  author   = {Wang, Ke Alexander and Shi, Jiaxin and Fox, Emily B.},
+  title    = {Test-time regression: a unifying framework for designing sequence models with associative
+            memory},
+  year     = {2025},
+  howpublished= {\href{https://arxiv.org/abs/2501.12352}{arXiv:2501.12352}}
+}
+
+% arXiv (authors, title) and the ICLR 2025 proceedings index.
+@inproceedings{liu2025longhorn,
+  author   = {Liu, Bo and Wang, Rui and Wu, Lemeng and Feng, Yihao and Stone, Peter and Liu, Qiang},
+  title    = {{Longhorn}: State Space Models are Amortized Online Learners},
+  booktitle= {International Conference on Learning Representations ({ICLR})},
+  year     = {2025},
+  note     = {\href{https://arxiv.org/abs/2407.14207}{arXiv:2407.14207}}
+}
+
+% arXiv (authors, title). No proceedings version found in ICML 2025, ICLR 2025 or NeurIPS 2024/2025.
+@misc{li2025gating,
+  author   = {Li, Yingcong and Tarzanagh, Davoud Ataee and Rawat, Ankit Singh and Fazel, Maryam and Oymak,
+            Samet},
+  title    = {Gating is Weighting: Understanding Gated Linear Attention through In-context Learning},
+  year     = {2025},
+  howpublished= {\href{https://arxiv.org/abs/2504.04308}{arXiv:2504.04308}}
+}
+
+% arXiv (authors, title; comment "ICML 2020") and PMLR,
+% https://proceedings.mlr.press/v119/katharopoulos20a.html.
+@inproceedings{katharopoulos2020rnn,
+  author   = {Katharopoulos, Angelos and Vyas, Apoorv and Pappas, Nikolaos and Fleuret, Fran{\c{c}}ois},
+  title    = {Transformers are {RNNs}: Fast Autoregressive Transformers with Linear Attention},
+  booktitle= {Proceedings of the 37th International Conference on Machine Learning ({ICML})},
+  series   = {PMLR},
+  volume   = {119},
+  pages    = {5156--5165},
+  year     = {2020},
+  note     = {\href{https://arxiv.org/abs/2006.16236}{arXiv:2006.16236}}
+}
+
+% arXiv (authors, title) and PMLR, https://proceedings.mlr.press/v139/schlag21a.html.
+@inproceedings{schlag2021fwp,
+  author   = {Schlag, Imanol and Irie, Kazuki and Schmidhuber, J{\"u}rgen},
+  title    = {Linear Transformers Are Secretly Fast Weight Programmers},
+  booktitle= {Proceedings of the 38th International Conference on Machine Learning ({ICML})},
+  series   = {PMLR},
+  volume   = {139},
+  pages    = {9355--9366},
+  year     = {2021},
+  note     = {\href{https://arxiv.org/abs/2102.11174}{arXiv:2102.11174}}
+}
+
+% arXiv (authors, title; first version July 2024) and PMLR,
+% https://proceedings.mlr.press/v267/sun25h.html: published at ICML 2025. The key keeps "2024".
+@inproceedings{sun2024ttt,
+  author   = {Sun, Yu and Li, Xinhao and Dalal, Karan and Xu, Jiarui and Vikram, Arjun and Zhang, Genghan
+            and Dubois, Yann and Chen, Xinlei and Wang, Xiaolong and Koyejo, Sanmi and Hashimoto,
+            Tatsunori and Guestrin, Carlos},
+  title    = {Learning to (Learn at Test Time): {RNNs} with Expressive Hidden States},
+  booktitle= {Proceedings of the 42nd International Conference on Machine Learning ({ICML})},
+  series   = {PMLR},
+  volume   = {267},
+  pages    = {57503--57522},
+  year     = {2025},
+  note     = {\href{https://arxiv.org/abs/2407.04620}{arXiv:2407.04620}}
+}
+
+% arXiv (authors, title; submitted 31 Dec 2024) and the NeurIPS 2025 proceedings index (Main
+% Conference Track), https://proceedings.neurips.cc/paper_files/paper/2025/vol38-main-conference.
+@inproceedings{behrouz2025titans,
+  author   = {Behrouz, Ali and Zhong, Peilin and Mirrokni, Vahab},
+  title    = {{Titans}: Learning to Memorize at Test Time},
+  booktitle= {Advances in Neural Information Processing Systems ({NeurIPS})},
+  volume   = {38},
+  year     = {2025},
+  note     = {\href{https://arxiv.org/abs/2501.00663}{arXiv:2501.00663}}
+}
+
+% arXiv (authors, title). 30 authors. No proceedings version found in the indexes checked.
+@misc{peng2024eagle,
+  author   = {Peng, Bo and Goldstein, Daniel and Anthony, Quentin and Albalak, Alon and Alcaide, Eric and
+            Biderman, Stella and Cheah, Eugene and Du, Xingjian and Ferdinan, Teddy and Hou, Haowen and
+            Kazienko, Przemys{\l}aw and GV, Kranthi Kiran and Koco{\'n}, Jan and Koptyra, Bart{\l}omiej
+            and Krishna, Satyapriya and McClelland, Ronald and Lin, Jiaju and Muennighoff, Niklas and
+            Obeid, Fares and Saito, Atsushi and Song, Guangyu and Tu, Haoqin and Wirawan, Cahya and
+            Wo{\'z}niak, Stanis{\l}aw and Zhang, Ruichong and Zhao, Bingchen and Zhao, Qihang and Zhou,
+            Peng and Zhu, Jian and Zhu, Rui-Jie},
+  title    = {{Eagle} and {Finch}: {RWKV} with Matrix-Valued States and Dynamic Recurrence},
+  year     = {2024},
+  howpublished= {\href{https://arxiv.org/abs/2404.05892}{arXiv:2404.05892}}
+}
+
+% arXiv (authors, title). Venue from the arXiv comment ("Accept to COLM 2024"); the COLM
+% proceedings are on OpenReview, which blocks automated access.
+@inproceedings{qin2024hgrn2,
+  author   = {Qin, Zhen and Yang, Songlin and Sun, Weixuan and Shen, Xuyang and Li, Dong and Sun, Weigao
+            and Zhong, Yiran},
+  title    = {{HGRN2}: Gated Linear {RNNs} with State Expansion},
+  booktitle= {Conference on Language Modeling ({COLM})},
+  year     = {2024},
+  note     = {\href{https://arxiv.org/abs/2404.07904}{arXiv:2404.07904}}
+}
+
+% arXiv (authors, title; journal reference "International Conference on Learning Representations
+% 2021"). The ICLR 2021 proceedings are on OpenReview only, which blocks automated access.
+@inproceedings{mahto2021multiscale,
+  author   = {Mahto, Shivangi and Vo, Vy A. and Turek, Javier S. and Huth, Alexander G.},
+  title    = {Multi-timescale Representation Learning in {LSTM} Language Models},
+  booktitle= {International Conference on Learning Representations ({ICLR})},
+  year     = {2021},
+  note     = {\href{https://arxiv.org/abs/2009.12727}{arXiv:2009.12727}}
+}
+
+% arXiv (authors, title; v1 of 8 Jul 2026, cs.LG). arXiv only.
+@misc{linattn2026routing,
+  author   = {Cerruti, Tommaso and Rieder, Tim and Rowlands, George and Jin, Lingfeng and Schlag, Imanol},
+  title    = {Linear Attention Architectures: Mechanisms, Trade-offs, and Cross-Layer Routing},
+  year     = {2026},
+  howpublished= {\href{https://arxiv.org/abs/2607.07953}{arXiv:2607.07953}}
+}
+
+% arXiv (authors, title). No proceedings version found in the indexes checked.
+@misc{sun2023retnet,
+  author   = {Sun, Yutao and Dong, Li and Huang, Shaohan and Ma, Shuming and Xia, Yuqing and Xue, Jilong
+            and Wang, Jianyong and Wei, Furu},
+  title    = {Retentive Network: A Successor to {Transformer} for Large Language Models},
+  year     = {2023},
+  howpublished= {\href{https://arxiv.org/abs/2307.08621}{arXiv:2307.08621}}
+}
+
+% arXiv (authors) and PMLR, https://proceedings.mlr.press/v202/von-oswald23a.html (title as
+% printed there, pages).
+@inproceedings{vonoswald2023icl,
+  author   = {von Oswald, Johannes and Niklasson, Eyvind and Randazzo, Ettore and Sacramento, Jo{\~a}o and
+            Mordvintsev, Alexander and Zhmoginov, Andrey and Vladymyrov, Max},
+  title    = {Transformers Learn In-Context by Gradient Descent},
+  booktitle= {Proceedings of the 40th International Conference on Machine Learning ({ICML})},
+  series   = {PMLR},
+  volume   = {202},
+  pages    = {35151--35174},
+  year     = {2023},
+  note     = {\href{https://arxiv.org/abs/2212.07677}{arXiv:2212.07677}}
+}
+
+% Repository README ("Citation" block: authors, title, January 2024),
+% https://github.com/fla-org/flash-linear-attention.
+@misc{fla_software,
+  author   = {Yang, Songlin and Zhang, Yu},
+  title    = {{FLA}: A {Triton}-Based Library for Hardware-Efficient Implementations of Linear Attention
+            Mechanism},
+  year     = {2024},
+  howpublished= {\url{https://github.com/fla-org/flash-linear-attention}},
+  note     = {Software}
+}
+
+% arXiv (authors, title; submitted 1 Dec 2023). No proceedings version found in the indexes
+% checked. Not in the proposal's reference list (its text cites "[Gu & Dao 2023]").
+@misc{gu2023mamba,
+  author   = {Gu, Albert and Dao, Tri},
+  title    = {{Mamba}: Linear-Time Sequence Modeling with Selective State Spaces},
+  year     = {2023},
+  howpublished= {\href{https://arxiv.org/abs/2312.00752}{arXiv:2312.00752}}
+}
+
+% ---------------------------------------------------------------- methods and statistics
+% Checked on 2026-11-12 against publisher, JSTOR, DOI or catalogue records (paper v1). On 2026-11-15:
+% bates2015lme4 re-read on the journal's page; the DOI records (Crossref) of schuirmann1987tost,
+% kaplan1958, wilcoxon1945, schwarz1978bic, nosek2018prereg and wohlin2012experimentation agree with
+% the fields below; link.springer.com returned no article page to an automated request.
+% holm1979 (no DOI) and efron1993bootstrap (book) were not re-checked.
+@article{holm1979,
+  author  = {Holm, Sture},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6},
+  number  = {2},
+  pages   = {65--70},
+  year    = {1979}
+}
+
+% pages 657--680 from the DOI record (10.1007/BF01068419), not from the publisher page
+@article{schuirmann1987tost,
+  author  = {Schuirmann, Donald J.},
+  title   = {A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing
+             the Equivalence of Average Bioavailability},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  volume  = {15},
+  number  = {6},
+  pages   = {657--680},
+  year    = {1987},
+  doi     = {10.1007/BF01068419}
+}
+
+@article{bates2015lme4,
+  author  = {Bates, Douglas and M{\"a}chler, Martin and Bolker, Ben and Walker, Steve},
+  title   = {Fitting Linear Mixed-Effects Models Using {lme4}},
+  journal = {Journal of Statistical Software},
+  volume  = {67},
+  number  = {1},
+  pages   = {1--48},
+  year    = {2015},
+  doi     = {10.18637/jss.v067.i01}
+}
+
+@book{efron1993bootstrap,
+  author    = {Efron, Bradley and Tibshirani, Robert J.},
+  title     = {An Introduction to the Bootstrap},
+  publisher = {Chapman \& Hall},
+  address   = {New York},
+  year      = {1993}
+}
+
+@article{wilcoxon1945,
+  author  = {Wilcoxon, Frank},
+  title   = {Individual Comparisons by Ranking Methods},
+  journal = {Biometrics Bulletin},
+  volume  = {1},
+  number  = {6},
+  pages   = {80--83},
+  year    = {1945}
+}
+
+% pages: 187--220 includes the printed discussion; the DOI record of the paper alone gives 187--202
+@article{cox1972,
+  author  = {Cox, D. R.},
+  title   = {Regression Models and Life-Tables},
+  journal = {Journal of the Royal Statistical Society: Series B},
+  volume  = {34},
+  number  = {2},
+  pages   = {187--220},
+  year    = {1972}
+}
+
+@article{kaplan1958,
+  author  = {Kaplan, E. L. and Meier, Paul},
+  title   = {Nonparametric Estimation from Incomplete Observations},
+  journal = {Journal of the American Statistical Association},
+  volume  = {53},
+  number  = {282},
+  pages   = {457--481},
+  year    = {1958}
+}
+
+@article{schwarz1978bic,
+  author  = {Schwarz, Gideon},
+  title   = {Estimating the Dimension of a Model},
+  journal = {The Annals of Statistics},
+  volume  = {6},
+  number  = {2},
+  pages   = {461--464},
+  year    = {1978}
+}
+
+@book{wohlin2012experimentation,
+  author    = {Wohlin, Claes and Runeson, Per and H{\"o}st, Martin and Ohlsson, Magnus C. and
+               Regnell, Bj{\"o}rn and Wessl{\'e}n, Anders},
+  title     = {Experimentation in Software Engineering},
+  publisher = {Springer},
+  year      = {2012},
+  doi       = {10.1007/978-3-642-29044-2}
+}
+
+@article{nosek2018prereg,
+  author  = {Nosek, Brian A. and Ebersole, Charles R. and DeHaven, Alexander C. and Mellor, David T.},
+  title   = {The Preregistration Revolution},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {115},
+  number  = {11},
+  pages   = {2600--2606},
+  year    = {2018},
+  doi     = {10.1073/pnas.1708274114}
+}
