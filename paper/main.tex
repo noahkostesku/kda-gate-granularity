@@ -426,9 +426,9 @@ DeltaNet, which differs in parameterization and kernel details.) Only the width 
 layer changes with $G$, so the one-head model has about 0.65M parameters at every $G$ ($G$ changes
 the count by under 0.5\,\%). The four-head E3 models ($H=\HEthree$, $d_k=d_v=\DkEthree$) have about \ParamsEthreeMorePct\,\% more
 parameters and a total key/value width $H\cdot d_k$ of \KeyWidthEthree\
-against \KeyWidthHone, because E3 matches the state size and not the projection width. We report
-width and parameter count rather than matching them (Table~\ref{tab:dev} and
-Section~\ref{sec:threats}).
+against \KeyWidthHone, because E3 matches the state size and not the projection width. The
+pre-registration states that parameter counts are reported, not matched, but it underestimated the E3 count and does not
+mention width (Table~\ref{tab:dev} and Section~\ref{sec:threats}).
 
 \begin{figure}[t]
 \centering
@@ -582,7 +582,11 @@ Note & Go/no-go: two of four pilot criteria were not met at $m=4$. $G=\Gmax$ was
 the case where the other criteria pass. $G=1$ was to land within \GoNoGoLo--\GoNoGoHi\,\% and averaged
 \PilotGoneMean\,\%, and how this miss was resolved was not recorded & no test or verdict\\
 \rowrule
-Note & E3 matches state size but not key/value width or parameter count. Found in an audit after the final analysis. Reported, not corrected & H3 interpretation\\
+Note & E3 matches state size, not key/value width or parameter count. The pre-registration says that counts are not
+matched, but gives about 0.63M for E3, below the one-head models. The E3 models have 0.68M, about \ParamsEthreeMorePct\,\% more than
+the one-head models. This error was found in an audit after the final analysis. The pre-registration does not mention the doubled
+width, although a working note from before registration had recorded it, with a higher E3 count, for the original state
+size. Reported, not corrected & H3 interpretation\\
 \bottomrule
 \end{tabularx}
 \end{table*}
