@@ -1,8 +1,9 @@
 # Pre-registration, reworded copy: decay-gate granularity in Kimi Delta Attention
 
 > **This is not the registered text.** It is a copy that was reworded after registration to make it easier to read.
-> The registered text is [prereg-v1.md](prereg-v1.md), an exact copy of the file at tag `prereg-v1` (2026-11-01,
-> git blob `cab345d3e0dedebd5edea9240096441d578c76ca`). Where the two differ, `prereg-v1.md` counts.
+> The registered text is in [prereg-v1.md](prereg-v1.md): below a short release note, an exact copy of the file at tag
+> `prereg-v1` (2026-11-01, git blob `cab345d3e0dedebd5edea9240096441d578c76ca`). The note says why readers cannot
+> verify that date from this repository. Where the two differ, `prereg-v1.md` counts.
 >
 > The hypotheses, tests, verdict rules, δ, α, Holm family, run grid, training settings and test-set hashes are the
 > same in both. These differences affect the meaning:

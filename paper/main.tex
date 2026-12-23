@@ -202,7 +202,7 @@ and broadcasting the scalar back~\cite{hatamizadeh2026gdn2}. This is a precedent
 
 A factorial study of data-independent decay at 18M parameters reports that decay granularity interacts with the delta rule. Channel-wise decay hurt without the delta rule and helped with it~\cite{factorial_decay}. At 125M parameters, the benefit with the delta rule held on one of its two datasets and was within seed variability on the other. All our models therefore use the delta rule. Because the delta rule can also clear a pair by overwriting it when its key recurs, our task writes each key only once before its query, so forgetting before a query must come from decay (Section~\ref{sec:task}).
 
-Two concurrent papers train delta-rule models at intermediate granularities. Our design was pre-registered on 1 November 2026 (git timestamp), before either was posted. That date covers the design, not the results. Many of our runs and the final analysis were completed after the first of these papers appeared, so we do not claim that our results came first.
+Two concurrent papers train delta-rule models at intermediate granularities. Our design was pre-registered on 1 November 2026, before either was posted. That date is the commit date in our private development history, so readers cannot verify it from the public repository (see Code and pre-registration). It covers the design, not the results. Many of our runs and the final analysis were completed after the first of these papers appeared, so we do not claim that our results came first.
 
 Systolic Linear Attention (submitted to arXiv on 4 November 2026 and listed on 5 November; second version 17 November) varies the number of decay gates per 256-channel head in three experiments. A 12.5B-parameter mixture-of-experts language model uses 1, 4, 16, 64 and 256 gates~\cite[Table~10]{amirkhanyan2026sla}, a 274.7M-parameter dense language model uses 1, 4 and 256~\cite[Table~37a]{amirkhanyan2026sla}, and a two-layer synthetic multi-timescale recall test uses 1, 2, 4 and 256~\cite[Table~37c]{amirkhanyan2026sla}. Its synthetic test favors per-channel decay and its perplexity results favor four gates over one, unlike ours, and Section~\ref{sec:discussion} compares them. Solar Delta Attention (submitted 5 December 2026) trains 1.3B-parameter language models with 1, 8 and 128 gates per head and three seeds~\cite{kim2026sda}. Training loss with eight gates was within 0.1\,\% of per-channel decay, while one gate was 0.34--0.37\,\% higher.
 
@@ -868,7 +868,9 @@ that varies the number of bands and their spacing separately, and an E3 with key
 remains open. A future pilot should estimate seed variance, not only means, before an equivalence margin is fixed, and should check every condition for both a ceiling and a floor. Ours ran only at $m=4$ and did not reveal the floor at $m=2$ (Section~\ref{sec:h2a}).
 
 \section*{Code and pre-registration}
-Code, analysis scripts and results: \todo{code link to be added}. Pre-registration as registered (tag \texttt{prereg-v1} in the development repository, committed 1 November 2026): \todo{pre-registration link to be added}. The full deviation log is included with the code.
+Code, analysis scripts and results: \todo{code link to be added}. Text of the pre-registration: \todo{pre-registration link to be added}. The full deviation log is included with the code.
+
+The registration date, 1 November 2026, is the commit date of tag \texttt{prereg-v1} in our private development history. The public repository does not contain that history, so readers cannot verify the date from it. The released records of all \RunsRegistered\ registered runs name the registration commit (\texttt{2c7785d}), but we produced those records ourselves, so they are not independent proof of the date.
 
 \onecolumn
 \appendix

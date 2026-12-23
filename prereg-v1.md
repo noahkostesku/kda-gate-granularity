@@ -1,3 +1,19 @@
+> **Note added for the public release on 2026-12-23. It is not part of the registered text.**
+>
+> Everything below the line is an exact copy of the file registered at tag `prereg-v1`.
+>
+> **The date.** 1 November 2026 is the commit date of that tag in the authors' private development history. This
+> repository does not contain that history, so readers cannot verify the date from it.
+>
+> **The run records.** The records of all 336 registered runs name the registration commit,
+> `2c7785d8403711cbceb9f56861cb6e7edf7a72c5` (`git_commit` in `results-data-v2.tar.gz`, `git_sha` in
+> `results/final/runs.csv`). The authors produced those records too, so they are not independent proof of the date.
+>
+> **Checking the copy.** `tail -n +17 prereg-v1.md | git hash-object --stdin` prints the Git blob hash of the
+> registered file, `cab345d3e0dedebd5edea9240096441d578c76ca`.
+
+---
+
 # Pre-registration: decay-gate granularity in Kimi Delta Attention
 
 Tag: `prereg-v1`. Date: 2026-11-01. CS4451, Western University, fall 2026.

@@ -65,7 +65,7 @@ tests/            pytest suite + fixtures/ pins test-set hashes
 paper/            LaTeX source of the paper
 results/          see below
 results-data-v2.tar.gz  the raw run records, see below
-prereg-v1.md      the pre-registration as registered (2026-11-01), an exact copy
+prereg-v1.md      the pre-registration as registered (2026-11-01), an exact copy below a release note
 prereg.md         a reworded copy of it, easier to read, not the registered text
 DEVIATIONS.md     every change from the registered design, with reasons
 ```
@@ -82,7 +82,7 @@ DEVIATIONS.md     every change from the registered design, with reasons
 | `dev15_cutoff.json`, `dev15_listing_*.txt` | Which runs existed at the cutoff that chose primary vs replication data (DEV-15). |
 | `pilot/` | The pre-registered pilot record (its rows are also in `final/runs.csv`). |
 
-Figure numbers follow the paper. Figs. 1 and 2 were drawn in design software. Model checkpoints and the token-wise gate samples (DEV-3) are not included because of their size; no reported result needs the samples.
+Figure numbers follow the paper. Figs. 1 and 2 were drawn in design software. Model checkpoints are not included because of their size.
 
 ## Reproduce the analysis
 
@@ -159,13 +159,17 @@ tar -xzf results-data-v2.tar.gz
 
 This fills `results/runs/` (479 run records). The records are as written by the training runs, except that the cluster folder in their file paths was replaced with `$SCRATCH/kda/`. `scripts/collect.py` rebuilds `results/final/runs.csv` from them exactly (step 5 above).
 
+The token-wise gate samples (DEV-3) are not included, and no reported result needs them.
+
 ## Pre-registration and deviations
 
-- **[prereg-v1.md](prereg-v1.md)** (2026-11-01): the registered text, copied exactly from tag `prereg-v1`. It fixes hypotheses H1–H5, outcomes, design, the equivalence margin δ = 4.25 points, verdict rules and the pilot record, fixed before any main-grid run, with the analysis code frozen alongside (§10).
+- **[prereg-v1.md](prereg-v1.md)** (2026-11-01): the registered text, copied exactly from tag `prereg-v1`, below a short release note. The date comes from the authors' private development history, so it cannot be verified from this repository. The records of all 336 registered runs name the registration commit (`2c7785d`), but the authors produced those records too, so they are not independent proof. The text fixes hypotheses H1–H5, outcomes, design, the equivalence margin δ = 4.25 points, verdict rules and the pilot record, fixed before any main-grid run, with the analysis code frozen alongside (§10).
 - **[prereg.md](prereg.md)**: a reworded copy. Its header lists where it differs from the registered text, which counts.
 - **[DEVIATIONS.md](DEVIATIONS.md)**: every change after that, DEV-1 to DEV-19 (the tags also appear in code comments), and observations from an independent audit of the final analysis.
 - The scripts in `analysis/exploratory/` were written after results had been seen; they are reported as exploratory or post hoc and change no registered verdict.
 
 ## Authors and license
 
-Noah Kostesku, Ethan Bobrik, Tony Wang, Happy Zhou. MIT license, see [LICENSE](LICENSE).
+Noah Kostesku, Ethan Bobrik, Tony Wang, Happy Zhou.
+
+The [MIT license](LICENSE) covers the code. It does not cover the paper's text and figures in `paper/`, whose license has not been chosen yet. The bundled Inter font has its own license, [Inter-LICENSE.txt](analysis/fonts/Inter-LICENSE.txt).
