@@ -68,6 +68,8 @@ results-data-v2.tar.gz  the raw run records, see below
 prereg-v1.md      the pre-registration as registered (2026-11-01), an exact copy below a release note
 prereg.md         a reworded copy of it, easier to read, not the registered text
 DEVIATIONS.md     every change from the registered design, with reasons
+LICENSE           MIT, for the code
+LICENSE-CC-BY-4.0.txt  CC BY 4.0, for the paper, figures and data
 ```
 
 ## What's in results/
@@ -172,4 +174,6 @@ The token-wise gate samples (DEV-3) are not included, and no reported result nee
 
 Noah Kostesku, Ethan Bobrik, Tony Wang, Happy Zhou.
 
-The [MIT license](LICENSE) covers the code. It does not cover the paper's text and figures in `paper/`, whose license has not been chosen yet. The bundled Inter font has its own license, [Inter-LICENSE.txt](analysis/fonts/Inter-LICENSE.txt).
+- **Code:** [MIT license](LICENSE).
+- **Paper, figures and data:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-CC-BY-4.0.txt). This covers the paper's text and figures in `paper/`, the copies of the figures in `results/`, and the data in `results/` and `results-data-v2.tar.gz`.
+- **Inter font:** its own license, [Inter-LICENSE.txt](analysis/fonts/Inter-LICENSE.txt).

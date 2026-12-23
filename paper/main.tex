@@ -20,9 +20,6 @@
 % ---------------------------------------------------------------- conventions
 % Every number in the text is a macro from numbers.tex (analysis/paper_numbers.py). Never type one.
 % Typed by hand: labels only (G=1, m=4, b7, E2, H3, DEV-14, H100) and the 95 % / 90 % levels.
-% Red [TBD]: not available yet.
-\newcommand{\TBD}{\textcolor{red}{\textnormal{[TBD]}}}
-\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
 \newcommand{\Gs}{G^{\ast}}
 \newcommand{\Heff}{H_{\mathrm{eff}}}
 \newcommand{\pts}{\ifmmode\,\text{points}\else\,points\xspace\fi}
@@ -868,7 +865,7 @@ that varies the number of bands and their spacing separately, and an E3 with key
 remains open. A future pilot should estimate seed variance, not only means, before an equivalence margin is fixed, and should check every condition for both a ceiling and a floor. Ours ran only at $m=4$ and did not reveal the floor at $m=2$ (Section~\ref{sec:h2a}).
 
 \section*{Code and pre-registration}
-Code, analysis scripts and results: \todo{code link to be added}. Text of the pre-registration: \todo{pre-registration link to be added}. The full deviation log is included with the code.
+Code, analysis scripts and results: \url{https://github.com/noahkostesku/kda-gate-granularity}. Text of the pre-registration: \href{https://github.com/noahkostesku/kda-gate-granularity/blob/b3b02b1fdd97abe02ff3902f5916c91b8bda1e55/prereg-v1.md}{\texttt{prereg-v1.md} at commit \texttt{b3b02b1}} of that repository. The full deviation log is included with the code.
 
 The registration date, 1 November 2026, is the commit date of tag \texttt{prereg-v1} in our private development history. The public repository does not contain that history, so readers cannot verify the date from it. The released records of all \RunsRegistered\ registered runs name the registration commit (\texttt{2c7785d}), but we produced those records ourselves, so they are not independent proof of the date.
 
