@@ -107,7 +107,7 @@ To read the outputs: find a hypothesis in `tables/verdicts.csv`, then its tests 
 
 Not covered by `reproduce.py`:
 - **Kernel-range check**: needs the model checkpoints. `python analysis/exploratory/kernel_range_check.py --ckpt-dir <folder>`
-- **Method schematics** (Figs. 1–2. 9): drawn by hand.
+- **Method schematics** (Figs. 1–2): drawn by hand.
 
 **Tests:** `pytest -q` (CPU, under a minute). The GPU kernel tests skip without CUDA.
 
