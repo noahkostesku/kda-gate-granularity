@@ -37,6 +37,9 @@
 \providecommand{\ETwoMEightPairSD}{23.5}
 \providecommand{\ETwoMEightSDRatio}{7}
 \newcommand{\RunsAtDevFourteen}{284}% registered runs collected when DEV-14 was decided (DEVIATIONS.md)
+\newcommand{\RunsPilotRepeats}{10}% registered runs with the configuration, seed and exact result of a pilot run (DEVIATIONS.md, item i)
+\newcommand{\RunsPilotRepeatsEtwo}{8}
+\newcommand{\RunsPilotRepeatsEthree}{2}
 
 \makeatletter
 \newcommand{\linebreakand}{%
@@ -364,7 +367,7 @@ of the seed-paired difference $\mathrm{acc}(G{=}1)-\mathrm{acc}(G_{\max})$ at $m
 Table~\ref{tab:grid} lists the grid as run. E3 keeps the state at \StateSize\ entries per layer
 (four heads of $16\times16$ against one head of $32\times32$) with $H=\HEthree$ heads of $d_k=\DkEthree$, so its number of decay rates per layer, $H\cdot G\in\{\HGlevels\}$, matches the E2 cells
 with one head and $G\in\{\HGlevels\}$. E3, its E2 comparison cells and part of E2-ctrl were also
-run on A100 GPUs as a hardware replication. A rule fixed before any E3 result existed, but after interim H1, H2a and H5 results had been computed, made the H100 runs primary and the A100 runs the
+run on A100 GPUs as a hardware replication. A rule fixed before any E3 result existed beyond two pilot repeats (Section~\ref{sec:prereg}), but after interim H1, H2a and H5 results had been computed, made the H100 runs primary and the A100 runs the
 replication (Tables~\ref{tab:dev} and~\ref{tab:h3}).
 
 \begin{table}[t]
@@ -524,15 +527,16 @@ and time-to-learn, the first validation step at which a band's accuracy exceeds 
 right-censored at the budget and modeled with Kaplan--Meier curves~\cite{kaplan1958} and Cox
 regressions~\cite{cox1972} stratified by seed.
 
-\subsubsection{Pre-registration and deviations}
+\subsubsection{Pre-registration and deviations}\label{sec:prereg}
 The hypotheses, verdict rules, outcomes, fixed design, $\delta$ and the pilot record were frozen
 in a pre-registration before any main-grid run. Departures from the original design are logged, and Table~\ref{tab:dev} lists the material ones. Tags are those of the full deviation log, so they are not consecutive. DEV-1, 7, 11 and 13 were made before registration, and DEV-14 to 19 after it, some of them with results already seen.
 
-When DEV-14 added the A100 runs (9 November 2026), \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs had been collected, and it is not recorded whether any of their accuracies had been viewed. No E3 or A100 result existed, and H2b had not been computed. When DEV-15 set the rule for choosing between H100 and A100 data (11 November), we had already computed interim H1, H2a and H5 results, and the same output held some E2-ctrl cell means. No E3 result existed, no A100 replication result had been read, and H2b had not been computed. The rule depends only on which runs exist, not on their outcomes. DEV-17 moved the cutoff of that rule forward (14 November) with the same interim results known, and before any E3 or A100 replication result had been viewed. DEV-16, 18 and 19 changed a figure legend, the figure presentation and the released code. DEV-16 followed the interim results, and DEV-18 and 19 followed the final ones.
+Some registered runs were also not new. The pre-registration says that pilot runs enter no confirmatory test, and no pilot record does. However, \RunsPilotRepeats\ of the \RunsRegistered\ registered runs have the same configuration and seed as a pilot run and, because runs were bit-reproducible, returned exactly the same result: \RunsPilotRepeatsEtwo\ E2 runs ($m=4$, $G\in\{1,\Gmax\}$, seeds 0--3) and \RunsPilotRepeatsEthree\ E3 runs ($m=4$, $G=1$, seeds 0 and 1). Their accuracies were therefore known before registration, and those of the E2 runs had been used to set $\delta$ and the learning rate. They enter H2a, $\Gs(4)$ and H3, and four of them are among the runs ablated for H5. We found this after the final analysis and changed no test.
+
+When DEV-14 added the A100 runs (9 November 2026), \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs had been collected, and it is not recorded whether any of their accuracies had been viewed. Apart from the two pilot repeats, no E3 result existed, nor any A100 result, and H2b had not been computed. When DEV-15 set the rule for choosing between H100 and A100 data (11 November), we had already computed interim H1, H2a and H5 results, and the same output held some E2-ctrl cell means. No further E3 result existed, no A100 replication result had been read, and H2b had not been computed. The rule depends only on which runs exist, not on their outcomes. DEV-17 moved the cutoff of that rule forward (14 November) with the same interim results known, and before any further E3 result or any A100 replication result had been viewed. DEV-16, 18 and 19 changed a figure legend, the figure presentation and the released code. DEV-16 followed the interim results, and DEV-18 and 19 followed the final ones.
 
 Two of the four pilot go/no-go criteria were not met (Table~\ref{tab:dev}).
-None of the deviations changes $\delta$, the significance level, the Holm family or a verdict rule. Runs were
-bit-reproducible on the same GPU model.
+None of the deviations changes $\delta$, the significance level, the Holm family or a verdict rule.
 
 \begin{table*}[t]
 \centering
@@ -582,6 +586,10 @@ Note & Go/no-go: two of four pilot criteria were not met at $m=4$. $G=\Gmax$ was
 \GoNoGoGap\pts and led by \PilotGap. The pilot record applied the pre-declared null framing, a rule written for
 the case where the other criteria pass. $G=1$ was to land within \GoNoGoLo--\GoNoGoHi\,\% and averaged
 \PilotGoneMean\,\%, and how this miss was resolved was not recorded & no test or verdict\\
+\rowrule
+Note & \RunsPilotRepeats\ registered runs (\RunsPilotRepeatsEtwo\ in E2, \RunsPilotRepeatsEthree\ in E3) repeat pilot runs exactly, so their results were known
+before registration, although the pre-registration says that pilot runs enter no confirmatory test. ``No E3 result'' above means none beyond
+these \RunsPilotRepeatsEthree. Found after the final analysis. Reported, not corrected & H2a, $\Gs(4)$, H3, H5\\
 \rowrule
 Note & E3 matches state size, not key/value width or parameter count. The pre-registration says that counts are not
 matched, but gives about 0.63M for E3, below the one-head models. The E3 models have 0.68M, about \ParamsEthreeMorePct\,\% more than
