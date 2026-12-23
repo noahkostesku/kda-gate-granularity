@@ -303,8 +303,7 @@ compares heads in a separate experiment at equal state size (E3 in Table~\ref{ta
 
 Three caveats apply. First, a data-dependent scalar gate does not escape $\Heff G\ge m$ within a
 sequence, because it shrinks every stored association at the same step, but it can adapt between
-sequences, which the between-sequence control tests (H2b). Second, \eqref{eq:gstar} is a heuristic
-rather than a theorem, and its constants and $\Heff$ are not measured. Third, the prediction applies
+sequences, which the between-sequence control tests (H2b). Second, the constants behind~\eqref{eq:gstar} and $\Heff$ are not measured. Third, the prediction applies
 only when the state is full enough that clearing matters, and a pair can also be cleared by the
 delta write when its key recurs, so decay is not the only way to free room. Whether our load
 created such pressure is examined in Section~\ref{sec:h2a}.
@@ -464,7 +463,7 @@ Every run uses AdamW with momentum coefficients \AdamBetas\ and weight decay \We
 
 A pilot of \RunsPilot\ runs set the load, $d_k$, the learning rate, the step budget and $\delta$
 (Section~\ref{sec:design}). The planned state size changed after the pilot (DEV-11 in Table~\ref{tab:dev}).
-The learning rate was tuned at $m=4$ only, which Section~\ref{sec:threats} lists as a limitation.
+The learning rate was tuned at $m=4$ only (Section~\ref{sec:limitations}).
 The learning-rate rule, fixed in advance, was to use one rate for every $G$ if $G=1$ and
 $G=\Gmax$ were best at the same rate. Both were best at \LR.
 
@@ -481,7 +480,7 @@ success with seeds shared across $G$, and Wilcoxon signed-rank
 tests~\cite{wilcoxon1945} for the skewed, bimodal ablation drops. Paired tests use the seed
 pairing. A non-inferiority test asks whether $G=1$ is at worst $\delta$ below
 $G=\Gmax$, while equivalence (TOST) is the stronger claim that the two are within $\pm\delta$ of
-each other, so passing a non-inferiority test does not grant equivalence. Paired tests report the 95\,\% $t$
+each other. Paired tests report the 95\,\% $t$
 interval and a percentile bootstrap interval~\cite{efron1993bootstrap} (\BootReps\ resamples), and the
 mixed models report profile-likelihood intervals.
 
@@ -554,15 +553,15 @@ Note & Go/no-go: two of four pilot criteria were not met at $m=4$. $G=\Gmax$ was
 the case where the other criteria pass. $G=1$ was to land within \GoNoGoLo--\GoNoGoHi\,\% and averaged
 \PilotGoneMean\,\%, and how this miss was resolved was not recorded & no test or verdict\\
 \rowrule
-Note & \RunsPilotRepeats\ registered runs (\RunsPilotRepeatsEtwo\ in E2, \RunsPilotRepeatsEthree\ in E3) repeat pilot runs exactly, so their results were known
+Note & Of the registered runs, \RunsPilotRepeats\ (\RunsPilotRepeatsEtwo\ in E2, \RunsPilotRepeatsEthree\ in E3) repeat pilot runs exactly, so their results were known
 before registration, although the pre-registration says that pilot runs enter no confirmatory test. ``No E3 result'' above means none beyond
 these \RunsPilotRepeatsEthree. Found after the final analysis. Reported, not corrected & H2a, $\Gs(4)$, H3, H5\\
 \rowrule
 Note & E3 matches state size, not key/value width or parameter count. The pre-registration says that counts are not
 matched, but gives about 0.63M for E3, below the one-head models. The E3 models have 0.68M, about \ParamsEthreeMorePct\,\% more than
 the one-head models. This error was found in an audit after the final analysis. The pre-registration does not mention the doubled
-width, although a working note from before registration had recorded it, with a higher E3 count, for the original state
-size. Reported, not corrected & H3 interpretation\\
+width. A working note from before registration had recorded both the doubled width and an E3 count above the one-head
+models, for the original state size. Reported, not corrected & H3 interpretation\\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -577,18 +576,16 @@ kernel's tested range with a reference implementation (forward pass only) change
 more than \KernelCheckMaxDiff\pts.
 
 Construct validity is threatened because the task is built to need timescales, which risks circularity. The
-between-sequence control, the $m=1$ condition and a theory stated before the main experiments reduce it. Conversely, the state can hold the full load without forgetting (Section~\ref{sec:h2a}), so the task may not force the several timescales it was designed to require. The
+between-sequence control, the $m=1$ condition and a theory stated before the main experiments reduce it. Conversely, the task may not force the several timescales it was designed to require (Section~\ref{sec:h2a}). The
 number of bands $m$ also changes how far apart the bands are, so $m$ is confounded with band spacing, most of all at $m=2$. Similar key vectors can still interfere despite unique keys (Section~\ref{sec:task}), and band-cued keys make routing learnable (the uncued condition is the check). A mean half-life hides
-token-wise gating, so H4 is exploratory and H5 intervenes. H3
-matches state size, not width or parameter count (Section~\ref{sec:model}), so it compares layouts,
-not head count alone.
+token-wise gating, so H4 is exploratory and H5 intervenes. H3 compares layouts, not head count alone (Section~\ref{sec:h3}).
 
 External validity is limited because the models are tiny (about 0.65M parameters, \NLayers\ layers), the
 task synthetic, and the results come from one gate initialization and one training budget. No claim extends to language models.
 
 With \NSeeds\ seeds and bimodal outcomes, statistical power is the main limit on
 statistical-conclusion validity, and Section~\ref{sec:h2a} reports how far the main-grid spread
-exceeded the pilot SD that set $\delta$, by about \HTwobSDRatio\ to \ETwoMEightSDRatio\ times. The registered H5 test treats runs that share a seed as independent, and the H3b model assumes one layout effect for all seeds (Sections~\ref{sec:h3} and~\ref{sec:h5} add post hoc seed-level checks). The fixed budget truncates slow learners, and
+exceeded the pilot SD that set $\delta$, by about \HTwobSDRatio\ to \ETwoMEightSDRatio\ times. The registered H5 test treats runs that share a seed as independent, and the H3b model assumes one layout effect for all seeds (Sections~\ref{sec:h3} and~\ref{sec:h5} add post hoc seed-level checks). In addition, \RunsPilotRepeats\ registered runs repeat pilot runs whose results were already known (Section~\ref{sec:prereg}). The fixed budget truncates slow learners, and
 the post hoc analyses carry no error control and are labeled wherever they appear.
 
 % =====================================================================================
@@ -667,9 +664,9 @@ H1 is \HOneVerdict. At a single timescale, $G=1$ was non-inferior to $G=\Gmax$
 (Table~\ref{tab:holm}, Figs.~\ref{fig:e1} and~\ref{fig:e2}(a)). The short b0 and intermediate b3 bands were at ceiling for both settings. These comparisons show that both settings can solve those bands but do not distinguish their performance, so the long-lag b7 band is the informative one. Mean accuracy was \EOneBSevenGOneAcc\,\% at $G=1$, \EOneBSevenGEightAcc\,\% at $G=8$, and \EOneBSevenGThirtytwoAcc\,\% at $G=\Gmax$. The paired difference favored $G=1$ by \HOneBSevenEst\pts, with a 95\,\% interval of \ci{\HOneBSevenCILo}{\HOneBSevenCIHi}. Every $G=1$ run reached at least \EOneBSevenGOneMin\,\%, whereas the $G=\Gmax$ runs ranged from \EOneBSevenGThirtytwoMin\ to \EOneBSevenGThirtytwoMax\,\%. This spread suggests that the finest setting learned the band unreliably within the fixed budget, rather than suffering a uniform deficit. Some runs matched $G=1$, while others stayed far below it (Section~\ref{sec:posthoc}). The result establishes non-inferiority, not equivalence between the settings.
 
 \subsection{H2a and H2b: no firm answer on timescale-driven granularity}\label{sec:h2a}
-Neither H2a nor H2b resolves whether more simultaneous timescales require finer gates. H2a is \HTwoaVerdict. Its primary test asks whether the effect of $G$ on success changes with $m$. The estimated $\log_2G\times\log_2m$ interaction was \HTwoaEst\ (95\,\% interval \ci{\HTwoaCILo}{\HTwoaCIHi}, $p=\HTwoaP$). The pre-registered secondary model on logit accuracy agreed (not shown). The interaction was not established. The mixed-model fit was singular, with seed variance estimated at zero, so it reduced to ordinary logistic regression.
+Neither H2a nor H2b resolves whether more simultaneous timescales require finer gates. H2a is \HTwoaVerdict. Its primary test asks whether the effect of $G$ on success changes with $m$. The estimated $\log_2G\times\log_2m$ interaction was \HTwoaEst\ (95\,\% interval \ci{\HTwoaCILo}{\HTwoaCIHi}, $p=\HTwoaP$). The pre-registered secondary model on logit accuracy agreed (not shown). The mixed-model fit was singular, with seed variance estimated at zero, so it reduced to ordinary logistic regression.
 
-Recall that $\Gs$ is the smallest gate count shown non-inferior to the finest setting. Its point estimates were \GstarMOne, \GstarMTwo, \GstarMFour\ and \GstarMEight\ at $m=1,2,4,8$ (Fig.~\ref{fig:e2}). Although this pattern resembles the predicted increase, the estimates do not show that more gates were needed. At $m=1$, every setting was at ceiling. At $m=2$, only \ETwoMTwoSuccNTotal\ of \DiagMTwoN\ runs met the macro-accuracy success cutoff of \SuccessPct\,\%. The separate per-band criterion shows that b7 reached \LearnedPct\,\% accuracy in only \DiagMTwoBsevenLearned\ runs, all at $G=16$. These runs raised the $G=16$ mean macro accuracy to \ETwoMTwoGSixteenAcc\,\%, compared with means from \ETwoMTwoGTwoAcc\,\% to \ETwoMTwoGOneAcc\,\% at the other settings. Here, $G=1$ appears non-inferior partly because the reference setting, $G=\Gmax$, also failed to learn b7. At $m=4$ and $m=8$, $\Gs$ defaulted to \Gmax\ because the paired intervals were too wide to establish non-inferiority for any coarser setting, not because $G=1$ was shown to be worse. For example, at $m=4$ the $G=1$ versus $G=\Gmax$ difference was \GstarMFourGoneEst \pts (95\,\% interval \ci{\GstarMFourGoneCILo}{\GstarMFourGoneCIHi}), while the bootstrap interval for $\Gs$ spanned the entire grid, \ci{\GstarMFourLo}{\GstarMFourHi}. Success rates were similarly flat, with between \ETwoMFourSuccNMin\ and \ETwoMFourSuccNMax\ of \NSeeds\ runs succeeding at $m=4$ for each $G$, and between \ETwoMEightSuccNMin\ and \ETwoMEightSuccNMax\ succeeding at $m=8$. The bootstrap-median $\Gs$ values, \GstarMOneBootMed, \GstarMTwoBootMed, \GstarMFourBootMed\ and \GstarMEightBootMed, meet one part of the H2a verdict rule, but the interaction criterion does not. H2a is therefore not confirmed, and the pattern is not evidence that the higher gate counts were necessary.
+Recall that $\Gs$ is the smallest gate count shown non-inferior to the finest setting. Its point estimates were \GstarMOne, \GstarMTwo, \GstarMFour\ and \GstarMEight\ at $m=1,2,4,8$ (Fig.~\ref{fig:e2}). Although this pattern resembles the predicted increase, the estimates do not show that more gates were needed. At $m=1$, every setting was at ceiling. At $m=2$, only \ETwoMTwoSuccNTotal\ of \DiagMTwoN\ runs met the macro-accuracy success cutoff of \SuccessPct\,\%. The separate per-band criterion shows that b7 reached \LearnedPct\,\% accuracy in only \DiagMTwoBsevenLearned\ runs, all at $G=16$. These runs raised the $G=16$ mean macro accuracy to \ETwoMTwoGSixteenAcc\,\%, compared with means from \ETwoMTwoGTwoAcc\,\% to \ETwoMTwoGOneAcc\,\% at the other settings. Here, $G=1$ appears non-inferior partly because the reference setting, $G=\Gmax$, also failed to learn b7. At $m=4$ and $m=8$, $\Gs$ defaulted to \Gmax\ because the paired intervals were too wide to establish non-inferiority for any coarser setting, not because $G=1$ was shown to be worse. For example, at $m=4$ the $G=1$ versus $G=\Gmax$ difference was \GstarMFourGoneEst \pts (95\,\% interval \ci{\GstarMFourGoneCILo}{\GstarMFourGoneCIHi}), while the bootstrap interval for $\Gs$ spanned the entire grid, \ci{\GstarMFourLo}{\GstarMFourHi}. Success rates were similarly flat, with between \ETwoMFourSuccNMin\ and \ETwoMFourSuccNMax\ of \NSeeds\ runs succeeding at $m=4$ for each $G$, and between \ETwoMEightSuccNMin\ and \ETwoMEightSuccNMax\ succeeding at $m=8$. The bootstrap-median $\Gs$ values, \GstarMOneBootMed, \GstarMTwoBootMed, \GstarMFourBootMed\ and \GstarMEightBootMed, meet one part of the H2a verdict rule, but the interaction criterion does not. H2a is therefore not confirmed.
 
 The task may not have created the memory pressure assumed by the coverage theory. In E1 b7, every query lag is at least \BandLoSeven\ tokens in a \SeqLen-token sequence, so all \LoadN\ pairs are written before the first query. Yet $G=1$ recalled them at \EOneBSevenGOneAcc\,\%, with half-lives of at least \DiagGOneMinHLPow\ tokens. The state could therefore retain the full load without forgetting. 
 The larger-$m$ $G=1$ runs point the same way (post hoc). All successful $G=1$ runs at $m=4$ and $m=8$, namely \ETwoMFourGOneSuccN\ and \ETwoMEightGOneSuccN, respectively, had half-lives longer than the longest query lag in both layers. One slow gate per layer could serve every band, meaning the disjoint half-life windows assumed by~\eqref{eq:gstar} did not constrain the task. H2a is consequently a weak test of the coverage account here.
@@ -678,7 +675,7 @@ There was also little information for estimating an interaction. Among the teste
 
 H2b, the between-sequence control, is also inconclusive rather than negative. With one band per sequence, the $G=1$ minus $G=\Gmax$ difference was \HTwobEst\pts (95\,\% interval \ci{\HTwobCILo}{\HTwobCIHi}), wider than the equivalence margin of $\pm\DeltaPts$ points. The A100 rerun, which reuses some primary runs, was also inconclusive (Table~\ref{tab:h3}).
 
-The wide intervals reflect low power for equivalence and for estimating $\Gs$. The margin $\delta$ was set using a pilot standard deviation of \PilotSDRounded\pts, but the seed-paired differences had standard deviations of \HTwobPairSD\pts in E2-ctrl, \ETwoMFourPairSD\pts at $m=4$, and \ETwoMEightPairSD\pts at $m=8$, which are about \HTwobSDRatio, \ETwoMFourSDRatio\ and \ETwoMEightSDRatio\ times the pilot value. In E2-ctrl, the 90\,\% interval used by TOST had a half-width of \HTwobTostHalfWidth\pts, wider than the equivalence margin. Equivalence could not have been demonstrated at that variability, regardless of the observed mean. Thus, failing H2b or the $\Gs$ comparisons does not establish a difference, just as failing H2a does not establish that the required granularity stays flat.
+The wide intervals reflect low power. The margin $\delta$ was set using a pilot standard deviation of \PilotSDRounded\pts, but the seed-paired differences had standard deviations of \HTwobPairSD\pts in E2-ctrl, \ETwoMFourPairSD\pts at $m=4$, and \ETwoMEightPairSD\pts at $m=8$, which are about \HTwobSDRatio, \ETwoMFourSDRatio\ and \ETwoMEightSDRatio\ times the pilot value. In E2-ctrl, the 90\,\% interval used by TOST had a half-width of \HTwobTostHalfWidth\pts, wider than the equivalence margin. Equivalence could not have been demonstrated at that variability, regardless of the observed mean. Thus, failing H2b or the $\Gs$ comparisons does not establish a difference, just as failing H2a does not establish that the required granularity stays flat.
 
 \begin{table}[t]
 \centering
@@ -721,7 +718,7 @@ The direction of the effect is descriptive because H3b tests for a layout effect
 
 The A100 rerun used the same seeds, and thus the same data and initialization, but consisted of new runs. It reproduced the positive direction at each matched $H\cdot G$, the failed equivalence test, and a significant overall layout effect ($p=\HThreeRepLRTPSci$, Table~\ref{tab:h3}). Because it reuses seeds, this checks hardware numerics rather than seed-to-seed variation. The sign of the advantage was more stable than its size. The advantage shrank as $H\cdot G$ increased on H100 but grew on A100, so we do not interpret that pattern as a trend.
 
-The deciding test uses \HThreeLRTN\ runs from \HThreeSeedN\ seeds. Its mixed model gives each seed its own baseline but assumes one layout effect common to all seeds. In a post hoc check, unadjusted and outside the Holm family, we counted each seed once by averaging its four-head minus one-head difference over the six matched cells. The estimates in Table~\ref{tab:h3} had already been seen, so this check was not blind. On H100 the difference was positive in \HThreeSeedNPos\ of \HThreeSeedN\ seeds, with a mean of \HThreeSeedEst\ on the logit scale (95\,\% interval over seeds \ci{\HThreeSeedBootLo}{\HThreeSeedBootHi} bootstrap and \ci{\HThreeSeedTLo}{\HThreeSeedTHi} $t$, exact Wilcoxon $p=\HThreeSeedP$, the smallest value \HThreeSeedN\ seeds allow). H3b therefore also holds at the seed level. The A100 rerun gave a similar result (\HThreeRepSeedEst, \HThreeRepSeedNPos\ of \HThreeSeedN\ seeds positive), but it reuses the same seeds and is not independent evidence.
+The deciding test uses \HThreeLRTN\ runs from \HThreeSeedN\ seeds. Its mixed model gives each seed its own baseline but assumes one layout effect common to all seeds. In a post hoc check, unadjusted and outside the Holm family, we counted each seed once by averaging its four-head minus one-head difference over the six matched cells. The estimates in Table~\ref{tab:h3} had already been seen, so this check was not blind. On H100 the difference was positive in \HThreeSeedNPos\ of \HThreeSeedN\ seeds, with a mean of \HThreeSeedEst\ on the logit scale (95\,\% interval over seeds \ci{\HThreeSeedBootLo}{\HThreeSeedBootHi} bootstrap and \ci{\HThreeSeedTLo}{\HThreeSeedTHi} $t$, exact Wilcoxon $p=\HThreeSeedP$, the smallest value \HThreeSeedN\ seeds allow). H3b therefore also holds at the seed level. The A100 rerun gave a similar result (\HThreeRepSeedEst, \HThreeRepSeedNPos\ of \HThreeSeedN\ seeds positive), but on the same seeds, so it is not independent evidence.
 
 \subsection{H5: removing the longest-lived gates hurt long-lag recall most (ablated runs)}\label{sec:h5}
 H5 is \HFiveVerdict\ (Table~\ref{tab:holm}, Fig.~\ref{fig:h5}). The test compares the loss in b7 accuracy after forcing selected gate groups to forget immediately. Removing the longest-lived \AblationPct\,\% caused a drop \HFiveLongVsRandomEstAbs\pts larger than removing a random \AblationPct\,\%, and \HFiveLongVsShortEstAbs\pts larger than removing the shortest-lived \AblationPct\,\%. Both comparisons pass the pre-registered test, though the effect is uneven across runs. Of the \HFiveLongVsRandomN\ runs, \HFiveNBaselineNotLearned\ had not learned b7 at baseline, leaving little accuracy to lose, while \HFiveNAllCollapse\ runs lost more than \LearnedPct\pts whichever set was removed. On the shortest band, the pattern reverses, with removing the shortest-lived groups costing the most.
@@ -771,7 +768,7 @@ run, colored by seed as in Fig.~\ref{fig:curves}. At $G=1$ the single gate of ev
 long-lived (not plotted).}\label{fig:coord}
 \end{figure}
 
-Another possible explanation is that the model learns long memory through intermediate lag bands. At $m=4$, among runs that reached the \LearnedPct\,\% validation threshold on both b5 and b7, b5 came first in \DiagMFourFiftyBfiveFirst\ of \DiagMFourFiftyBoth, and \DiagMFourFiftySevenOnly\ runs reached the threshold on b7 without first reaching it on b5 (Fig.~\ref{fig:steps}). E1 limits this interpretation. With b7 as the only band and no shorter band present, $G=1$ learned it in every run, so intermediate bands are not necessary. The ordering could also simply reflect b7 being harder. Neither explanation is tested here, but Section~\ref{sec:future} proposes direct tests.
+Another possible explanation is that the model learns long memory through intermediate lag bands. At $m=4$, among runs that reached the \LearnedPct\,\% validation threshold on both b5 and b7, b5 came first in \DiagMFourFiftyBfiveFirst\ of \DiagMFourFiftyBoth, and \DiagMFourFiftySevenOnly\ runs reached the threshold on b7 without first reaching it on b5 (Fig.~\ref{fig:steps}). E1 limits this interpretation. With b7 as the only band and no shorter band present, $G=1$ learned it in every run, so intermediate bands are not necessary. The ordering could also simply reflect b7 being harder. Section~\ref{sec:future} proposes direct tests of both explanations.
 
 
 \subsection{Discussion}\label{sec:discussion}
@@ -779,27 +776,28 @@ In this setting, finer gates within one head did not improve recall, while the f
 
 The theory also counts each layer as a potential specialist. Because each of the \NLayers\ layers has its own gate, even $G=1$ provides two independently decaying gates. This could explain why finer gates did not matter at $m\le2$. It does not explain the flat results at $m\ge4$, where the heuristic predicts that one gate per layer should be insufficient.
 
-The heuristic's retention and clearing requirements receive different levels of support. H5 is consistent with the retention requirement, in that long-lived groups help preserve long-lag information. However, this is a relatively weak test because any solution to long-lag recall needs some slow decay. By contrast, H4 does not show the clearing pattern assumed by the theory. Many learned half-lives extend well beyond the longest lag. The task did not force memories to clear after their queries (Section~\ref{sec:h2a}), so multiple timescales may not have been costly for a single gate. Clearing after a query could also come from the delta write at the repeated key rather than from decay (Section~\ref{sec:task}). The non-significant H2a result under these conditions therefore says little about tasks that do force clearing.
+The heuristic's retention and clearing requirements receive different levels of support. H5 is consistent with the retention requirement, in that long-lived groups help preserve long-lag information. However, this is a relatively weak test because any solution to long-lag recall needs some slow decay. By contrast, H4 does not show the clearing pattern assumed by the theory. Many learned half-lives extend well beyond the longest lag. The task did not force memories to clear after their queries (Section~\ref{sec:h2a}), so multiple timescales may not have been costly for a single gate. Clearing after a query could also come from the delta write at the repeated key rather than from decay (Section~\ref{sec:task}). H2a therefore says little about tasks that do force clearing.
 
-The original research gap asked whether finer decay helps by covering multiple timescales or simply by adding capacity. H1 addresses capacity. On a single-timescale task, where timescale coverage cannot explain an advantage, $G=1$ was non-inferior to $G=\Gmax$ and the observed difference favored $G=1$. This provides no evidence that added capacity alone helps here, but non-inferiority does not establish equivalence. The coverage question remains open because H2a had neither sufficient power nor a task that forced clearing.
+The original research gap asked whether finer decay helps by covering multiple timescales or simply by adding capacity. H1 addresses capacity. On a single-timescale task, where timescale coverage cannot explain an advantage, $G=1$ was non-inferior (not shown equivalent) to $G=\Gmax$, and the observed difference favored $G=1$. This provides no evidence that added capacity alone helps here. The coverage question remains open because H2a had neither sufficient power nor a task that forced clearing.
 
-The head comparison also needs a narrow interpretation. Beyond the width and parameter-count differences noted in Section~\ref{sec:h3}, separate heads bring their own decay, write strength and erasure. The result is compatible with designs such as Mamba-2, which uses one scalar decay per head and relies on multiple heads, and RetNet, which spreads rates across heads~\cite{dao2024mamba2,sun2023retnet}. This experiment cannot determine which property of separate heads is responsible.
+The head comparison does not isolate head count (Section~\ref{sec:h3}). Besides width and parameter count, separate heads bring their own decay, write strength and erasure, and this experiment cannot determine which of these is responsible. The result is compatible with designs such as Mamba-2, which uses one scalar decay per head and relies on multiple heads, and RetNet, which spreads rates across heads~\cite{dao2024mamba2,sun2023retnet}.
 
 Prior endpoint comparisons favor per-channel decay in language models and Kimi Linear's synthetic recall tests~\cite{kimi2025linear,qin2025decay}. This study adds measurements of the intermediate settings, where finer gates showed no clear benefit in the present task. The difference from prior results could reflect model scale, unique and band-cued keys (the uncued runs leaned toward finer gates, as shown in Section~\ref{sec:explore}), the decay range identified by Qin et al., the shared gate initialization used here, which withholds the initial spread of timescales that the flash-linear-attention default gives per-channel gates (Section~\ref{sec:model}), or the fixed training budget (Fig.~\ref{fig:curves}). The study does not separate these explanations.
 
 \subsection{Limitations}\label{sec:limitations}
 Our results do not establish:
 \begin{itemize}
-\item That per-channel gates are useless in real language models (Section~\ref{sec:threats}). An optional small-scale language-model check was neither pre-registered nor run.
-\item That \Gmax\ gates can never learn long lags, given the fixed budget and a learning rate tuned
-  only at $m=4$ (Section~\ref{sec:threats}, Fig.~\ref{fig:curves}).
-\item That head count alone caused the four-head advantage, since key/value width and parameter count also differ (Section~\ref{sec:model}).
-\item That more timescales do not need more gates, since H2a in practice compared only $m=4$ with $m=8$ and the task did not force clearing (Sections~\ref{sec:h2a} and~\ref{sec:discussion}).
+\item That per-channel gates are useless in real language models. The models are tiny (about 0.65M parameters, \NLayers\ layers) and the task is synthetic. An optional small-scale language-model check was neither pre-registered nor run.
+\item That \Gmax\ gates can never learn long lags. The budget was fixed, the learning rate was tuned only at $m=4$, and one shared gate initialization was used (Section~\ref{sec:threats}, Fig.~\ref{fig:curves}).
+\item That one gate and the finest setting are equivalent at a single timescale, since H1 tests non-inferiority only (Section~\ref{sec:h1}).
+\item That head count alone caused the four-head advantage, since key/value width and parameter count also differ (Sections~\ref{sec:model} and~\ref{sec:h3}).
+\item That more timescales do not need more gates. H2a had little power, in practice compared only $m=4$ with $m=8$, and used a task that did not force clearing (Sections~\ref{sec:h2a} and~\ref{sec:discussion}).
 \item The effect of the number of timescales alone, since $m$ also changes the spacing of the
   bands (Section~\ref{sec:threats}).
-\item That the two settings of H2b differ, since the interval is too wide
+\item That the two settings of H2b differ or that they are equivalent, since the interval is wider than the margin
   (Section~\ref{sec:h2a}).
 \item That one gate suffices when keys do not reveal their band, since the uncued runs leaned the other way (Section~\ref{sec:explore}).
+\item Precise effect sizes. Every registered cell has \NSeeds\ seeds and outcomes were bimodal, and the A100 reruns reuse the same seeds (Section~\ref{sec:h3}).
 \end{itemize}
 
 \section{Conclusions and Future Work}\label{sec:conclusion}
