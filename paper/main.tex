@@ -32,6 +32,7 @@
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \input{numbers.tex}
+\input{numbers_posthoc.tex}% post hoc H5 seed-level check
 \providecommand{\ETwoMEightPairSD}{23.5}
 \providecommand{\ETwoMEightSDRatio}{7}
 \newcommand{\RunsAtDevFourteen}{284}% registered runs collected when DEV-14 was decided (DEVIATIONS.md)
@@ -526,7 +527,7 @@ regressions~\cite{cox1972} stratified by seed.
 The hypotheses, verdict rules, outcomes, fixed design, $\delta$ and the pilot record were frozen
 in a pre-registration before any main-grid run. Departures from the original design are logged, and Table~\ref{tab:dev} lists the material ones. Tags are those of the full deviation log, so they are not consecutive. DEV-1, 7, 11 and 13 were made before registration, and DEV-14 to 19 after it, some of them with results already seen.
 
-When DEV-14 added the A100 runs (9 November 2026), \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs had been collected, but no E3 or A100 result existed and H2b had not been computed. Our planning note from that day records that the accuracies had not been looked at. When DEV-15 set the rule for choosing between H100 and A100 data (11 November), we had already computed interim H1, H2a and H5 results, and the same output held some E2-ctrl cell means. No E3 result existed, no A100 replication result had been read, and H2b had not been computed. The rule depends only on which runs exist, not on their outcomes. DEV-17 moved the cutoff of that rule forward (14 November) with the same interim results known, and before any E3 or A100 replication result had been viewed. DEV-16, 18 and 19 changed a figure legend, the figure presentation and the released code. DEV-16 followed the interim results, and DEV-18 and 19 followed the final ones.
+When DEV-14 added the A100 runs (9 November 2026), \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs had been collected, but no E3 or A100 result existed and H2b had not been computed. The log does not say whether any of the collected accuracies had been viewed. When DEV-15 set the rule for choosing between H100 and A100 data (11 November), we had already computed interim H1, H2a and H5 results, and the same output held some E2-ctrl cell means. No E3 result existed, no A100 replication result had been read, and H2b had not been computed. The rule depends only on which runs exist, not on their outcomes. DEV-17 moved the cutoff of that rule forward (14 November) with the same interim results known, and before any E3 or A100 replication result had been viewed. DEV-16, 18 and 19 changed a figure legend, the figure presentation and the released code. DEV-16 followed the interim results, and DEV-18 and 19 followed the final ones.
 
 Two of the four pilot go/no-go criteria were not met (Table~\ref{tab:dev}).
 None of the deviations changes $\delta$, the significance level, the Holm family or a verdict rule. Runs were
@@ -559,7 +560,7 @@ run left chance & all runs\\
 \rowrule
 DEV-14$^{\ast}$ & E3, its E2 comparison cells and part of E2-ctrl were run on A100 GPUs, as was the H5
 ablation. \emph{Seen:} no E3 or A100 result. \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs
-had been collected, and H2b had not been computed & H2b, H3 data source, H5 hardware\\
+had been collected (whether any accuracy had been viewed was not logged), and H2b had not been computed & H2b, H3 data source, H5 hardware\\
 \rowrule
 DEV-15$^{\ast}$ & The registered H100 runs of E3 and E2-ctrl were made as well, and a rule based only on which runs
 exist made H100 primary and A100 the replication. \emph{Seen:} interim H1, H2a and H5 results and some
@@ -573,8 +574,8 @@ DEV-16, 18, 19$^{\ast}$ & A figure legend, the figure presentation and a cleanup
 \midrule
 Note & Post hoc: the diagnostics behind Figs.~\ref{fig:coord}, \ref{fig:steps}
 and~\ref{fig:curves} were written after interim results had been seen. The plots in Figs.~\ref{fig:steps}
-and~\ref{fig:curves} and the kernel re-scoring (Section~\ref{sec:threats}) were added after the final
-analysis & exploratory only\\
+and~\ref{fig:curves}, the kernel re-scoring (Section~\ref{sec:threats}) and the seed-level H5 check
+(Section~\ref{sec:h5}) were added after the final analysis & exploratory only\\
 \rowrule
 Note & Go/no-go: two of four pilot criteria were not met at $m=4$. $G=\Gmax$ was to lead $G=1$ by at least
 \GoNoGoGap\pts and led by \PilotGap. The pilot record applied the pre-declared null framing, a rule written for
@@ -607,7 +608,7 @@ task synthetic, and the results come from one gate initialization and one traini
 
 With \NSeeds\ seeds and bimodal outcomes, statistical power is the main limit on
 statistical-conclusion validity, and Section~\ref{sec:h2a} reports how far the main-grid spread
-exceeded the pilot SD that set $\delta$, by about \HTwobSDRatio\ to \ETwoMEightSDRatio\ times. The fixed budget truncates slow learners, and
+exceeded the pilot SD that set $\delta$, by about \HTwobSDRatio\ to \ETwoMEightSDRatio\ times. The registered H5 test also treats runs that share a seed as independent (Section~\ref{sec:h5} adds a seed-level check). The fixed budget truncates slow learners, and
 the post hoc analyses carry no error control and are labeled wherever they appear.
 
 % =====================================================================================
@@ -741,7 +742,11 @@ The direction of the effect is descriptive because H3b tests for a layout effect
 The A100 rerun used the same seeds, and thus the same data and initialization, but consisted of new runs. It reproduced the positive direction at each matched $H\cdot G$, the failed equivalence test, and a significant overall layout effect ($p=\HThreeRepLRTPSci$, Table~\ref{tab:h3}). Because it reuses seeds, this checks hardware numerics rather than seed-to-seed variation. The sign of the advantage was more stable than its size. The advantage shrank as $H\cdot G$ increased on H100 but grew on A100, so we do not interpret that pattern as a trend.
 
 \subsection{H5: removing the longest-lived gates hurt long-lag recall most (ablated runs)}\label{sec:h5}
-H5 is \HFiveVerdict\ (Table~\ref{tab:holm}, Fig.~\ref{fig:h5}). The test compares the loss in b7 accuracy after forcing selected gate groups to forget immediately. Removing the longest-lived \AblationPct\,\% caused a drop \HFiveLongVsRandomEstAbs\pts larger than removing a random \AblationPct\,\%, and \HFiveLongVsShortEstAbs\pts larger than removing the shortest-lived \AblationPct\,\%. Both comparisons pass the pre-registered test, though the effect is uneven across runs. Of the \HFiveLongVsRandomN\ runs, \HFiveNBaselineNotLearned\ had not learned b7 at baseline, leaving little accuracy to lose, while \HFiveNAllCollapse\ runs lost more than \LearnedPct\pts whichever set was removed. On the shortest band, the pattern reverses, with removing the shortest-lived groups costing the most. This conclusion applies only to the ablated runs, with $G\in\{\AblationMinG,\Gmax\}$ and $m\in\{4,8\}$.
+H5 is \HFiveVerdict\ (Table~\ref{tab:holm}, Fig.~\ref{fig:h5}). The test compares the loss in b7 accuracy after forcing selected gate groups to forget immediately. Removing the longest-lived \AblationPct\,\% caused a drop \HFiveLongVsRandomEstAbs\pts larger than removing a random \AblationPct\,\%, and \HFiveLongVsShortEstAbs\pts larger than removing the shortest-lived \AblationPct\,\%. Both comparisons pass the pre-registered test, though the effect is uneven across runs. Of the \HFiveLongVsRandomN\ runs, \HFiveNBaselineNotLearned\ had not learned b7 at baseline, leaving little accuracy to lose, while \HFiveNAllCollapse\ runs lost more than \LearnedPct\pts whichever set was removed. On the shortest band, the pattern reverses, with removing the shortest-lived groups costing the most.
+
+The registered test treats the \HFiveLongVsRandomN\ runs as independent, although they come from \HFiveSeedN\ seeds with four runs each. In a post hoc check, unadjusted and outside the Holm family, we averaged each seed's four runs so that every seed counts once. Removing the longest-lived groups cost more than removing a random set in \HFiveSeedVsRandomNPos\ of \HFiveSeedN\ seeds (exact Wilcoxon $p=\HFiveSeedVsRandomP$, 95\,\% interval over seeds \ci{\HFiveSeedVsRandomBootLo}{\HFiveSeedVsRandomBootHi} bootstrap and \ci{\HFiveSeedVsRandomTLo}{\HFiveSeedVsRandomTHi} $t$) and more than removing the shortest-lived set in \HFiveSeedVsShortNPos\ of \HFiveSeedN\ ($p=\HFiveSeedVsShortP$, \ci{\HFiveSeedVsShortBootLo}{\HFiveSeedVsShortBootHi} and \ci{\HFiveSeedVsShortTLo}{\HFiveSeedVsShortTHi}). H5 therefore also holds at the seed level, although \HFiveSeedN\ seeds leave the size of the effect uncertain.
+
+The conclusion applies only to the ablated runs, with $G\in\{\AblationMinG,\Gmax\}$ and $m\in\{4,8\}$.
 
 \begin{figure}[!t]
 \centering
