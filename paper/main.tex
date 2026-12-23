@@ -323,7 +323,7 @@ For illustration take $\rho=\TheoryRho$, $\varepsilon=\TheoryEps$ and $c=\Theory
 window about \WinWidthOct\ octaves wide. The band subsets we use for $m\le 4$ are at least about
 \UsedBandSepMinOct\ octaves apart, so their windows are disjoint and, with a single
 specializing unit ($\Heff=1$), the prediction is $\Gs\approx m$. With all eight bands the adjacent
-windows only just separate, so $\Gs$ may fall below $m$. Because each of the \NLayers\ layers has
+windows barely separate, and those of b1 and b2 overlap slightly, so $\Gs$ may fall below $m$. Because each of the \NLayers\ layers has
 its own gate, $\Heff$ lies between 1 and \NLayers\ even with one head, so the predicted $\Gs$ ranges
 from $\lceil m/\NLayers\rceil$ to $m$. With several heads, $\Heff$ would be large enough that
 $\Gs=1$ for every $m$ we use and the sweep could not discriminate, so the design uses one head and
@@ -471,7 +471,7 @@ every \EvalEvery\ steps. Each condition's test set has \TestSize\ sequences from
 
 For each run, the half-life of a gate group (Section~\ref{sec:theory}) is computed from $\bar g=\ln\bar\alpha$, the group's log-decay averaged over every token position of the first \GateSeqs\ sequences of the run's test
 set, computed with the final weights, as $h=\ln 2/(-\bar g)$. Groups are then ranked by half-life within each layer. The
-longest-lived and shortest-lived sets are the top and bottom \AblationPct\,\% of that ranking, and the random set is
+longest-lived and shortest-lived sets are the top and bottom \AblationPct\,\% of that ranking, rounded down to whole groups (3 of 16 or 6 of 32, which is 18.75\,\%), and the random set is
 one seeded draw of the same size per run. An ablation sets the log-decay of the chosen \AblationPct\,\% of groups (in
 both layers) to \AblationLogDecay\ at every token of every test sequence, so those groups retain
 essentially nothing from one token to the next, and the model is re-scored on its
@@ -528,7 +528,7 @@ in a pre-registration before any main-grid run. Departures from the original des
 
 When DEV-14 added the A100 runs (9 November 2026), \RunsAtDevFourteen\ of the \RunsRegistered\ registered runs had been collected, but no E3 or A100 result existed and H2b had not been computed. Our planning note from that day records that the accuracies had not been looked at. When DEV-15 set the rule for choosing between H100 and A100 data (11 November), we had already computed interim H1, H2a and H5 results, and the same output held some E2-ctrl cell means. No E3 result existed, no A100 replication result had been read, and H2b had not been computed. The rule depends only on which runs exist, not on their outcomes. DEV-17 moved the cutoff of that rule forward (14 November) with the same interim results known, and before any E3 or A100 replication result had been viewed. DEV-16, 18 and 19 changed a figure legend, the figure presentation and the released code. DEV-16 followed the interim results, and DEV-18 and 19 followed the final ones.
 
-One pilot go/no-go criterion was missed (Table~\ref{tab:dev}).
+Two of the four pilot go/no-go criteria were not met (Table~\ref{tab:dev}).
 None of the deviations changes $\delta$, the significance level, the Holm family or a verdict rule. Runs were
 bit-reproducible on the same GPU model.
 
@@ -576,8 +576,10 @@ and~\ref{fig:curves} were written after interim results had been seen. The plots
 and~\ref{fig:curves} and the kernel re-scoring (Section~\ref{sec:threats}) were added after the final
 analysis & exploratory only\\
 \rowrule
-Note & Go/no-go: the pilot criterion ($G=1$ at $m=4$ within \GoNoGoLo--\GoNoGoHi\,\%) was missed,
-and how it was resolved was not recorded & no test or verdict\\
+Note & Go/no-go: two of four pilot criteria were not met at $m=4$. $G=\Gmax$ was to lead $G=1$ by at least
+\GoNoGoGap\pts and led by \PilotGap. The pilot record applied the pre-declared null framing, a rule written for
+the case where the other criteria pass. $G=1$ was to land within \GoNoGoLo--\GoNoGoHi\,\% and averaged
+\PilotGoneMean\,\%, and how this miss was resolved was not recorded & no test or verdict\\
 \rowrule
 Note & E3 matches state size but not key/value width or parameter count. Found in an audit after the final analysis. Reported, not corrected & H3 interpretation\\
 \bottomrule
@@ -589,7 +591,7 @@ We group the threats as internal, construct, external and statistical-conclusion
 
 Internal validity is threatened because the learning rate could favor some $G$. One rate serves every $G$ under a
 pre-declared rule, but it was tuned at $m=4$ only. Runs with the same seed share their data but
-only part of their initialization, because the gate projection's width changes the number of random draws, so later weights initialize differently. This weakens the pairing without biasing it. Every paired contrast lies within one GPU model. Training used the chunked kernel, while the H5 evaluation used the recurrent kernel. In a post hoc check, the two agreed to within \HFiveKernelsMaxDiff\pts. Re-scoring the \KernelCheckRuns\ runs whose decays fell outside the
+only part of their initialization, because the gate projection's width changes the number of random draws, so later weights initialize differently. This weakens the pairing without biasing it. Every paired contrast lies within one GPU model. Training used the chunked kernel, while the H5 evaluation used the recurrent kernel. In a post hoc check, the two agreed to within \HFiveKernelsMaxDiff\pts. Re-scoring the \KernelCheckRuns\ non-pilot runs whose decays fell outside the
 kernel's tested range with a reference implementation (forward pass only) changed no accuracy by
 more than \KernelCheckMaxDiff\pts.
 
